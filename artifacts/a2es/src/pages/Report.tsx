@@ -109,8 +109,8 @@ export default function Report() {
                 <Leaf className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">A²ES — Relatório Técnico e ESG</h1>
-                <p className="text-green-200 text-sm">AI for Energy &amp; Sustainability</p>
+                <h1 className="text-xl font-bold">MaquinAI — Relatório Técnico e ESG</h1>
+                <p className="text-green-200 text-sm">IA para Energia e Sustentabilidade</p>
               </div>
             </div>
             <div className="border-t border-white/20 pt-4 mt-4">
@@ -121,6 +121,13 @@ export default function Report() {
               <p className="text-green-200 text-xs mt-2">
                 Relatório gerado em {new Date(report.generatedAt).toLocaleDateString("pt-BR", { dateStyle: "long" })}
               </p>
+              <div className="flex items-center gap-1.5 mt-3 bg-white/10 rounded px-2.5 py-1 w-fit">
+                <svg width="14" height="14" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="28" height="28" fill="#3DCD58"/>
+                  <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
+                </svg>
+                <span className="text-[9px] text-green-200 font-semibold tracking-wide">Solucao para <span className="text-white font-bold">Schneider Electric</span></span>
+              </div>
             </div>
           </div>
 
@@ -264,7 +271,7 @@ export default function Report() {
           </Card>
 
           <div className="text-center text-xs text-gray-400 py-4 no-print">
-            Relatório gerado automaticamente pela plataforma A²ES — AI for Energy &amp; Sustainability
+            Relatório gerado automaticamente pela plataforma MaquinAI — Solução Schneider Electric para Energia e Sustentabilidade
           </div>
         </>
       )}

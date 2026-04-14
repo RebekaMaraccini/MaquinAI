@@ -140,7 +140,7 @@ export default function Dashboard() {
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
             <div className="flex-1">
               <p className="text-xs font-bold text-green-300 uppercase tracking-widest mb-2">
-                A²ES — AI for Energy &amp; Sustainability
+                MaquinAI — IA para Energia e Sustentabilidade
               </p>
               <h1 className="text-2xl md:text-3xl font-black text-white leading-tight">
                 Inventario de Emissoes de Gases de Efeito Estufa (GEE)
@@ -349,7 +349,7 @@ export default function Dashboard() {
         )}
 
         <p className="text-[10px] text-gray-400 text-center pb-2">
-          A²ES — Plataforma de Descarbonizacao Industrial para PMEs Brasileiras · Dados calculados via IA (GPT) com base nos laudos tecnicos cadastrados
+          MaquinAI — Plataforma de Descarbonizacao Industrial para PMEs Brasileiras · Dados calculados via IA com base nos laudos tecnicos cadastrados
         </p>
       </div>
     </div>

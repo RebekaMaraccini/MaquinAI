@@ -91,7 +91,7 @@ export default function Home() {
                 em Ativos Inteligentes
               </h1>
               <p className="text-base text-gray-500 leading-relaxed max-w-lg mb-8">
-                A²ES é a espinha dorsal digital para a sustentabilidade industrial de PMEs brasileiras. 
+                MaquinAI é a espinha dorsal digital para a sustentabilidade industrial de PMEs brasileiras. 
                 Diagnostique ineficiências, priorize retrofits e acesse financiamento BNDES com relatórios gerados por IA.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -209,12 +209,12 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Por que A²ES</p>
+              <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Por que MaquinAI</p>
               <h2 className="text-3xl font-black text-[#333333] leading-tight mb-6">
                 Construído para a realidade<br />industrial brasileira
               </h2>
               <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                A²ES combina análise de visão computacional de última geração com conhecimento profundo de eficiência energética industrial e regulamentações brasileiras para entregar diagnósticos precisos e acionáveis.
+                MaquinAI combina análise de visão computacional de última geração com conhecimento profundo de eficiência energética industrial e regulamentações brasileiras para entregar diagnósticos precisos e acionáveis.
               </p>
               <Link href="/scan" className="no-underline">
                 <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold px-7 py-3.5 text-sm transition-colors">
@@ -269,11 +269,18 @@ export default function Home() {
                   <div className="w-2 h-6 bg-[#00B140]" />
                   <div className="w-2 h-6 bg-[#007A33]" />
                 </div>
-                <span className="text-white font-black text-lg">A²ES</span>
+                <span className="text-white font-black text-lg">MaquinAI</span>
               </div>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                AI for Energy & Sustainability — Plataforma de eficiência energética para a indústria brasileira.
+              <p className="text-gray-400 text-xs leading-relaxed mb-3">
+                IA para Energia e Sustentabilidade — Plataforma de eficiência energética para a indústria brasileira.
               </p>
+              <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 w-fit">
+                <svg width="16" height="16" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="28" height="28" fill="#3DCD58"/>
+                  <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
+                </svg>
+                <span className="text-[9px] text-gray-400 font-semibold">Solucao para <span className="text-white">Schneider Electric</span></span>
+              </div>
             </div>
             {[
               {
@@ -307,7 +314,7 @@ export default function Home() {
             ))}
           </div>
           <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
-            <p className="text-gray-500 text-xs">© 2026 A²ES — AI for Energy & Sustainability. Todos os direitos reservados.</p>
+            <p className="text-gray-500 text-xs">© 2026 MaquinAI — IA para Energia e Sustentabilidade. Todos os direitos reservados.</p>
             <p className="text-gray-600 text-xs">Desenvolvido para PMEs industriais brasileiras</p>
           </div>
         </div>

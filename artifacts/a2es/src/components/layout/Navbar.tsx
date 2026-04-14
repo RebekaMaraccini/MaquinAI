@@ -32,10 +32,22 @@ export function Navbar() {
               <div className="w-3 h-8 bg-[#007A33]" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="text-lg font-black text-[#333333] tracking-tight">A²ES</span>
-              <span className="text-[9px] text-[#007A33] font-semibold tracking-widest uppercase">AI Energy & Sustainability</span>
+              <span className="text-lg font-black text-[#333333] tracking-tight">MaquinAI</span>
+              <span className="text-[9px] text-[#007A33] font-semibold tracking-widest uppercase">IA para Energia e Sustentabilidade</span>
             </div>
           </Link>
+
+          {/* Selo Schneider Electric */}
+          <div className="hidden md:flex items-center gap-1.5 border border-gray-200 rounded px-2.5 py-1 shrink-0">
+            <svg width="18" height="18" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="28" height="28" fill="#3DCD58"/>
+              <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
+            </svg>
+            <div className="flex flex-col leading-none">
+              <span className="text-[8px] text-gray-400 uppercase tracking-widest font-semibold">Solucao para</span>
+              <span className="text-[10px] font-black text-gray-700 tracking-tight">Schneider Electric</span>
+            </div>
+          </div>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center flex-1">
