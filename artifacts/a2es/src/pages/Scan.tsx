@@ -210,6 +210,7 @@ export default function Scan() {
       const { jobId } = await startRes.json();
 
       await pollJobStatus(jobId);
+      localStorage.setItem("a2es_equipment_form", JSON.stringify(equipmentData));
       navigate("/suggestions");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Falha na análise. Verifique a conexão e tente novamente.";
