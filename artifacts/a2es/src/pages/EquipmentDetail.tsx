@@ -227,28 +227,52 @@ export default function EquipmentDetail() {
         </Card>
 
         {/* ── CARD 2: IMPACTO FINANCEIRO ── */}
-        {monthlySavings > 0 && (
+        {(monthlySavings > 0 || energyCost > 0) && (
           <Card className={`border-t-4 ${status.topBorder}`}>
             <CardHeader label="Impacto Financeiro" icon={DollarSign} />
-            <div className="px-6 py-5">
-              <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <div className="flex-1">
+            <div className="px-6 py-5 space-y-5">
+
+              {/* Linha principal: perda mensal em destaque */}
+              {monthlySavings > 0 && (
+                <div>
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">
                     Perda estimada por mes
                   </p>
                   <p className={`text-4xl md:text-5xl font-black ${status.accentText} leading-none`}>
                     {brl(monthlySavings)}
                   </p>
-                  <p className="text-sm text-gray-400 mt-2">
+                  <p className="text-xs text-gray-400 mt-1">
                     em energia que poderia ser economizada com modernizacao
                   </p>
                 </div>
-                <div className={`rounded-xl ${status.lightBg} border ${status.lightBorder} px-5 py-4 text-center shrink-0 min-w-[160px]`}>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                    Economia anual potencial
-                  </p>
-                  <p className={`text-2xl font-black ${status.accentText}`}>{brl(annualSavings)}</p>
-                </div>
+              )}
+
+              {/* Grid: perda anual | custo atual | payback */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {annualSavings > 0 && (
+                  <div className={`rounded-xl ${status.lightBg} border ${status.lightBorder} px-4 py-3`}>
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Perda estimada por ano
+                    </p>
+                    <p className={`text-xl font-black ${status.accentText}`}>{brl(annualSavings)}</p>
+                  </div>
+                )}
+                {energyCost > 0 && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Custo energetico atual
+                    </p>
+                    <p className="text-xl font-black text-gray-700">{brl(energyCost)}<span className="text-sm font-medium text-gray-400">/mes</span></p>
+                  </div>
+                )}
+                {roiMonths && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Retorno do investimento
+                    </p>
+                    <p className="text-xl font-black text-gray-700">{fmt(roiMonths, 0)} <span className="text-sm font-medium text-gray-400">meses payback</span></p>
+                  </div>
+                )}
               </div>
             </div>
           </Card>
@@ -258,7 +282,7 @@ export default function EquipmentDetail() {
         <Card>
           <CardHeader label="Energia e Emissoes de CO₂" icon={Zap} />
           <div className="px-6 py-5">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-2">
                   <Zap className="w-5 h-5 text-amber-500" />
@@ -268,9 +292,6 @@ export default function EquipmentDetail() {
                   {monthlyKwh > 0 ? `${fmt(monthlyKwh)}` : "—"}
                 </p>
                 <p className="text-xs text-gray-400">{monthlyKwh > 0 ? "kWh/mes" : ""}</p>
-                {energyCost > 0 && (
-                  <p className="text-xs text-red-500 font-semibold mt-0.5">{brl(energyCost)}/mes</p>
-                )}
               </div>
               <div className="text-center">
                 <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-2">
@@ -294,16 +315,6 @@ export default function EquipmentDetail() {
                   {reductionPct > 0 ? `${fmt(reductionPct, 0)}%` : "—"}
                 </p>
                 <p className="text-xs text-gray-400">{reductionPct > 0 ? "no consumo" : ""}</p>
-              </div>
-              <div className="text-center">
-                <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center mx-auto mb-2">
-                  <Clock className="w-5 h-5 text-purple-500" />
-                </div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Payback</p>
-                <p className="text-xl font-black text-gray-900">
-                  {roiMonths ? `${fmt(roiMonths, 0)}` : "—"}
-                </p>
-                <p className="text-xs text-gray-400">{roiMonths ? "meses" : ""}</p>
               </div>
             </div>
 
