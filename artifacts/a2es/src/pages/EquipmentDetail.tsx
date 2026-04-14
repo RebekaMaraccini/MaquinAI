@@ -202,17 +202,17 @@ export default function EquipmentDetail() {
 
   return (
     <div className="bg-[#F5F5F5] min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-4">
+      <div className="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-6">
 
         {/* Voltar */}
         <button
           onClick={() => navigate("/equipment")}
-          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#00B140] transition-colors mb-2"
+          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#00B140] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Voltar para Acervo
         </button>
 
-        {/* ── CARD 1: STATUS ── */}
+        {/* ── 1. TITULO / STATUS ── */}
         <Card className={`border-t-4 ${status.topBorder}`}>
           <div className="px-6 py-5">
             <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -250,74 +250,64 @@ export default function EquipmentDetail() {
           </div>
         </Card>
 
-        {/* ── CARD 2: IMPACTO DE CARBONO (destaque principal) ── */}
+        {/* ── 2. IMPACTO DE CARBONO (destaque principal) ── */}
         {co2Monthly > 0 && (
           <Card className="border-t-4 border-t-[#00B140] shadow-md">
-            {/* Cabecalho verde */}
-            <div className="px-6 py-4 bg-[#00B140] border-b border-green-700">
+            <div className="px-6 py-4 bg-[#005B2A]">
               <div className="flex items-center gap-2">
-                <Leaf className="w-5 h-5 text-white" />
+                <Leaf className="w-5 h-5 text-green-300" />
                 <div>
-                  <p className="text-xs font-bold text-green-100 uppercase tracking-widest leading-none mb-0.5">
+                  <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">
                     Impacto de Carbono
                   </p>
-                  <p className="text-xs text-green-200">Emissoes atuais e potencial de descarbonizacao</p>
+                  <p className="text-xs text-green-400">Emissoes atuais e potencial de descarbonizacao</p>
                 </div>
               </div>
             </div>
 
-            <div className="px-6 pt-5 pb-4">
-              {/* Emissao atual em destaque */}
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">
-                Emissao atual estimada
+            <div className="px-6 pt-6 pb-5">
+              {/* Frase principal — emissao em destaque absoluto */}
+              <p className="text-sm text-gray-500 mb-1">Esta maquina emite</p>
+              <p className="text-5xl md:text-6xl font-black text-gray-900 leading-none">
+                {fmt(co2Monthly, 0)}
               </p>
-              <p className="text-4xl md:text-5xl font-black text-gray-900 leading-none mb-1">
-                {fmt(co2Monthly, 0)} <span className="text-2xl font-bold text-gray-500">kg CO₂/mes</span>
-              </p>
-              <p className="text-xs text-gray-400 mb-5">
-                gerados por esta maquina mensalmente no processo produtivo
+              <p className="text-xl font-bold text-gray-500 mt-1 mb-1">kg de CO₂ por mes</p>
+              <p className="text-xs text-gray-400 mb-6">
+                gerados mensalmente no processo produtivo
               </p>
 
-              {/* Grid: reducao possivel | reducao anual | IA summary */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Grid de reducao — % em destaque, depois mensal, depois anual */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                {reductionPct > 0 && (
+                  <div className="rounded-xl bg-green-50 border-2 border-green-300 px-4 py-4 text-center">
+                    <p className="text-3xl font-black text-[#007A33]">{fmt(reductionPct, 0)}%</p>
+                    <p className="text-xs font-bold text-[#007A33] mt-1">potencial de reducao</p>
+                    <p className="text-xs text-gray-400 mt-0.5">das emissoes totais</p>
+                  </div>
+                )}
                 {co2Saving > 0 && (
-                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Potencial de reducao mensal
-                    </p>
-                    <p className="text-xl font-black text-[#007A33]">
-                      -{fmt(co2Saving, 0)} <span className="text-sm font-medium">kg CO₂</span>
-                    </p>
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-4 text-center">
+                    <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
+                    <p className="text-xs font-semibold text-[#007A33] mt-1">kg CO₂ por mes</p>
+                    <p className="text-xs text-gray-400 mt-0.5">reducao mensal possivel</p>
                   </div>
                 )}
                 {co2AnnualTons > 0 && (
-                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Reducao anual estimada
-                    </p>
-                    <p className="text-xl font-black text-[#007A33]">
-                      {fmt(co2AnnualTons, 1)} <span className="text-sm font-medium">ton CO₂/ano</span>
-                    </p>
-                  </div>
-                )}
-                {reductionPct > 0 && (
-                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Reducao percentual possivel
-                    </p>
-                    <p className="text-xl font-black text-[#007A33]">
-                      {fmt(reductionPct, 0)}% <span className="text-sm font-medium">das emissoes</span>
-                    </p>
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-4 text-center">
+                    <p className="text-2xl font-black text-[#00B140]">{fmt(co2AnnualTons, 1)}</p>
+                    <p className="text-xs font-semibold text-[#007A33] mt-1">toneladas CO₂/ano</p>
+                    <p className="text-xs text-gray-400 mt-0.5">reducao anual estimada</p>
                   </div>
                 )}
               </div>
 
-              {/* Contexto de impacto */}
-              <div className="mt-4 flex items-start gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <Sparkles className="w-3.5 h-3.5 text-[#00B140] mt-0.5 shrink-0" />
-                <p className="text-xs text-[#007A33] leading-relaxed">
-                  Baseado em padroes industriais, esta maquina apresenta alto potencial de descarbonizacao.
-                  A modernizacao pode eliminar <strong>{fmt(co2Saving, 0)} kg de CO₂</strong> por mes do processo produtivo.
+              {/* Sentenca de impacto */}
+              <div className="flex items-start gap-2.5 p-4 bg-[#005B2A] rounded-xl">
+                <Leaf className="w-4 h-4 text-green-300 mt-0.5 shrink-0" />
+                <p className="text-sm text-green-100 leading-relaxed font-medium">
+                  Esta maquina apresenta alto potencial de descarbonizacao. Com as acoes corretas,
+                  e possivel eliminar <strong className="text-white">{fmt(co2Saving, 0)} kg de CO₂</strong> por mes
+                  — equivalente a <strong className="text-white">{fmt(co2AnnualTons, 1)} toneladas por ano</strong>.
                 </p>
               </div>
             </div>
@@ -331,9 +321,9 @@ export default function EquipmentDetail() {
               <Target className="w-5 h-5 text-[#007A33] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
-                  Recomendacoes de Retrofit
+                  Acao Recomendada para Descarbonizacao
                 </p>
-                <p className="text-xs text-gray-500">Sugestoes de modernizacao para reducao de CO₂ e custos</p>
+                <p className="text-xs text-gray-500">Analise com IA necessaria para gerar plano de reducao de CO₂</p>
               </div>
             </div>
             <div className="px-6 py-6 text-center">
@@ -342,7 +332,7 @@ export default function EquipmentDetail() {
               </div>
               <p className="text-base font-black text-gray-800 mb-1">Nenhuma analise de IA disponivel</p>
               <p className="text-sm text-gray-500 mb-5 max-w-xs mx-auto leading-relaxed">
-                Realize uma analise com a IA para obter recomendacoes de retrofit, estimativa de reducao de CO₂ e plano de descarbonizacao deste equipamento.
+                Realize uma analise com a IA para obter recomendacoes de reducao de emissoes, plano de descarbonizacao e estimativa de impacto ambiental.
               </p>
               <Button
                 onClick={() => navigate("/")}
@@ -361,7 +351,7 @@ export default function EquipmentDetail() {
               <Target className="w-5 h-5 text-amber-600 shrink-0" />
               <div>
                 <p className="text-xs font-bold text-amber-700 uppercase tracking-widest leading-none mb-0.5">
-                  Recomendacoes de Retrofit
+                  Acao Recomendada para Descarbonizacao
                 </p>
                 <p className="text-xs text-gray-500">Analise realizada, recomendacoes nao geradas</p>
               </div>
@@ -369,9 +359,9 @@ export default function EquipmentDetail() {
             <div className="px-6 py-5 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-bold text-gray-800 mb-1">Recomendacoes nao disponíveis nesta analise</p>
+                <p className="text-sm font-bold text-gray-800 mb-1">Plano de descarbonizacao nao disponivel nesta analise</p>
                 <p className="text-sm text-gray-500 mb-4">
-                  Esta analise nao gerou sugestoes de retrofit. Realize uma nova analise para obter um plano de descarbonizacao detalhado.
+                  Esta analise nao gerou sugestoes de reducao de emissoes. Realize uma nova analise para obter um plano detalhado.
                 </p>
                 <Button
                   onClick={() => navigate("/")}
@@ -384,18 +374,18 @@ export default function EquipmentDetail() {
           </div>
         )}
 
-        {/* ── CARD 3: ACAO RECOMENDADA PARA REDUCAO DE CO2 ── */}
+        {/* ── 3. ACAO RECOMENDADA (decisao principal) ── */}
         {topRec && ap && (
           <Card className="border-t-4 border-t-[#007A33] shadow-md">
-            <div className="px-6 py-4 bg-green-50 border-b border-green-100">
+            <div className="px-6 py-4 bg-[#005B2A]">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2">
-                  <Target className="w-5 h-5 text-[#007A33]" />
+                  <Target className="w-5 h-5 text-green-300" />
                   <div>
-                    <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
-                      Acao Recomendada para Reducao de CO₂
+                    <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">
+                      Acao Recomendada para Descarbonizacao
                     </p>
-                    <p className="text-xs text-gray-500">O que fazer para descarbonizar este equipamento</p>
+                    <p className="text-xs text-green-400">O que deve ser feito para reduzir as emissoes de CO₂</p>
                   </div>
                 </div>
                 <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${ap.badge}`}>
@@ -404,76 +394,81 @@ export default function EquipmentDetail() {
               </div>
             </div>
 
-            <div className="px-6 pt-5 pb-4">
+            {/* Alerta de urgencia para alta prioridade */}
+            {topRec.priority === "high" && (
+              <div className="mx-6 mt-5 flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-red-700 font-medium leading-relaxed">
+                  Recomendamos intervencao imediata para reduzir emissoes continuas e o impacto ambiental acumulado deste equipamento.
+                </p>
+              </div>
+            )}
+
+            <div className="px-6 pt-4 pb-5">
               <p className="text-xs text-gray-400 uppercase tracking-widest font-semibold mb-2">
                 {topRec.category}
               </p>
               <h2 className="text-2xl font-black text-gray-900 leading-snug mb-3">
                 {topRec.item}
               </h2>
-              <p className="text-sm text-gray-600 leading-relaxed mb-4">
+              <p className="text-sm text-gray-600 leading-relaxed mb-5">
                 {topRec.description}
               </p>
 
-              <div className="flex items-center gap-1.5 mb-5">
-                <Sparkles className="w-3.5 h-3.5 text-[#00B140]" />
-                <p className="text-xs text-[#007A33] font-medium">
-                  Baseado em padroes de maquinas similares analisadas pela IA
-                </p>
-              </div>
-
-              {/* Metricas — CO2 em destaque, financeiro secundario */}
+              {/* Metricas — ordem: % CO2, kg/mes, ton/ano, financeiro */}
               <div className="space-y-3">
                 {/* Linha 1: metricas de CO2 (destaque principal) */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {co2Saving > 0 && (
-                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
-                      <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
-                      <p className="text-xs text-[#007A33] font-semibold">kg CO₂/mes</p>
-                      <p className="text-xs text-gray-400 mt-0.5">reducao de emissoes</p>
-                    </div>
-                  )}
-                  {co2AnnualTons > 0 && (
-                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
-                      <p className="text-2xl font-black text-[#00B140]">{fmt(co2AnnualTons, 1)}</p>
-                      <p className="text-xs text-[#007A33] font-semibold">ton CO₂/ano</p>
-                      <p className="text-xs text-gray-400 mt-0.5">impacto anual</p>
-                    </div>
-                  )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {reductionPct > 0 && (
-                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
-                      <p className="text-2xl font-black text-[#00B140]">{fmt(reductionPct, 0)}%</p>
-                      <p className="text-xs text-[#007A33] font-semibold">das emissoes</p>
+                    <div className="bg-green-50 rounded-xl p-4 text-center border-2 border-green-300">
+                      <p className="text-3xl font-black text-[#007A33]">{fmt(reductionPct, 0)}%</p>
+                      <p className="text-xs font-bold text-[#007A33] mt-1">reducao de emissoes</p>
                       <p className="text-xs text-gray-400 mt-0.5">descarbonizacao</p>
                     </div>
                   )}
+                  {co2Saving > 0 && (
+                    <div className="bg-green-50 rounded-xl p-4 text-center border border-green-200">
+                      <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
+                      <p className="text-xs font-semibold text-[#007A33] mt-1">kg CO₂/mes</p>
+                      <p className="text-xs text-gray-400 mt-0.5">reducao mensal</p>
+                    </div>
+                  )}
+                  {co2AnnualTons > 0 && (
+                    <div className="bg-green-50 rounded-xl p-4 text-center border border-green-200">
+                      <p className="text-2xl font-black text-[#00B140]">{fmt(co2AnnualTons, 1)}</p>
+                      <p className="text-xs font-semibold text-[#007A33] mt-1">ton CO₂/ano</p>
+                      <p className="text-xs text-gray-400 mt-0.5">impacto anual</p>
+                    </div>
+                  )}
                 </div>
 
-                {/* Linha 2: metricas financeiras (menor destaque) */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {monthlySavings > 0 && (
-                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
-                      <p className="text-lg font-black text-gray-700 leading-tight">{brl(monthlySavings)}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">economia/mes</p>
-                    </div>
-                  )}
-                  {roiMonths && (
-                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
-                      <p className="text-lg font-black text-gray-700">{fmt(roiMonths, 0)} m</p>
-                      <p className="text-xs text-gray-500 mt-0.5">payback</p>
-                    </div>
-                  )}
-                  {topRec.estimatedCostBrl && (
-                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
-                      <p className="text-lg font-black text-gray-700 leading-tight">{brl(topRec.estimatedCostBrl)}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">investimento</p>
-                    </div>
-                  )}
-                </div>
+                {/* Linha 2: financeiro (menor destaque, cinza) */}
+                {(monthlySavings > 0 || roiMonths || topRec.estimatedCostBrl) && (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    {monthlySavings > 0 && (
+                      <div className="bg-gray-50 rounded-lg px-3 py-2.5 text-center border border-gray-100">
+                        <p className="text-sm font-bold text-gray-600">{brl(monthlySavings)}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">economia/mes</p>
+                      </div>
+                    )}
+                    {roiMonths && (
+                      <div className="bg-gray-50 rounded-lg px-3 py-2.5 text-center border border-gray-100">
+                        <p className="text-sm font-bold text-gray-600">{fmt(roiMonths, 0)} meses</p>
+                        <p className="text-xs text-gray-400 mt-0.5">payback</p>
+                      </div>
+                    )}
+                    {topRec.estimatedCostBrl && (
+                      <div className="bg-gray-50 rounded-lg px-3 py-2.5 text-center border border-gray-100">
+                        <p className="text-sm font-bold text-gray-600">{brl(topRec.estimatedCostBrl)}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">investimento</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Acoes adicionais */}
+            {/* Acoes adicionais de descarbonizacao */}
             {otherRecs.length > 0 && (
               <div className="border-t border-gray-100">
                 <div className="px-6 py-3 bg-gray-50">
@@ -509,7 +504,71 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── CARD 4: MONITORAMENTO EM TEMPO REAL ── */}
+        {/* ── 4. EXPLICACAO DA IA (discreta) ── */}
+        {topRec && analysis && (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-5">
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+              Esta recomendacao foi gerada com base em:
+            </p>
+            <ul className="space-y-2">
+              <li className="flex items-start gap-2 text-xs text-gray-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
+                <span>Tipo de maquina identificado: <span className="font-semibold text-gray-700">{analysis.identifiedType || topRec.category}</span></span>
+              </li>
+              <li className="flex items-start gap-2 text-xs text-gray-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
+                Padroes industriais de maquinas similares com perfil de consumo equivalente
+              </li>
+              <li className="flex items-start gap-2 text-xs text-gray-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
+                Eficiencia energetica esperada e benchmark de descarbonizacao para este perfil de equipamento
+              </li>
+            </ul>
+            {analysis.aiSummary && (
+              <p className="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-50 leading-relaxed italic">
+                {analysis.aiSummary}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ── 5. IMPACTO FINANCEIRO (secundario) ── */}
+        {(monthlySavings > 0 || annualSavings > 0 || roiMonths) && (
+          <Card>
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-gray-300" />
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                Impacto Financeiro (Secundario)
+              </p>
+            </div>
+            <div className="px-6 py-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {monthlySavings > 0 && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Economia mensal</p>
+                    <p className="text-base font-bold text-gray-600">{brl(monthlySavings)}</p>
+                  </div>
+                )}
+                {annualSavings > 0 && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Economia anual</p>
+                    <p className="text-base font-bold text-gray-600">{brl(annualSavings)}</p>
+                  </div>
+                )}
+                {roiMonths && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Retorno do investimento</p>
+                    <p className="text-base font-bold text-gray-600">
+                      {fmt(roiMonths, 0)} <span className="text-xs font-medium text-gray-400">meses payback</span>
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* ── MONITORAMENTO IoT ── */}
         {monitoring.length > 0 && (
           <div className="bg-white rounded-xl border border-blue-100 shadow-sm overflow-hidden border-t-4 border-t-blue-500">
             <div className="px-6 py-4 bg-blue-50 border-b border-blue-100 flex items-center gap-3">
@@ -518,7 +577,7 @@ export default function EquipmentDetail() {
                 <p className="text-xs font-bold text-blue-700 uppercase tracking-widest leading-none mb-0.5">
                   Monitoramento IoT em Tempo Real
                 </p>
-                <p className="text-xs text-blue-500">Sensores e dispositivos para rastrear CO₂ e energia continuamente</p>
+                <p className="text-xs text-blue-500">Sensores e dispositivos para rastrear emissoes de CO₂ continuamente</p>
               </div>
             </div>
             <div className="divide-y divide-gray-50">
@@ -565,90 +624,19 @@ export default function EquipmentDetail() {
           </div>
         )}
 
-        {/* ── CARD 5: IMPACTO FINANCEIRO (secundario) ── */}
-        {(monthlySavings > 0 || energyCost > 0) && (
-          <Card>
-            <SectionLabel icon={DollarSign} label="Impacto Financeiro da Descarbonizacao" />
-            <div className="px-6 py-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {monthlySavings > 0 && (
-                  <div className={`rounded-xl ${status.lightBg} border ${status.lightBorder} px-4 py-3`}>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Economia mensal estimada
-                    </p>
-                    <p className={`text-xl font-black ${status.accentText}`}>{brl(monthlySavings)}</p>
-                  </div>
-                )}
-                {annualSavings > 0 && (
-                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Economia anual estimada
-                    </p>
-                    <p className="text-xl font-black text-gray-700">{brl(annualSavings)}</p>
-                  </div>
-                )}
-                {roiMonths && (
-                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Retorno do investimento
-                    </p>
-                    <p className="text-xl font-black text-gray-700">
-                      {fmt(roiMonths, 0)} <span className="text-sm font-medium text-gray-400">meses payback</span>
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* ── CARD 5: DADOS DE CONSUMO ── */}
-        <Card>
-          <SectionLabel icon={Zap} label="Dados de Consumo Energetico" />
-          <div className="px-6 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                </div>
-                <div>
-                  <p className="text-sm font-black text-gray-900">{monthlyKwh > 0 ? fmt(monthlyKwh) : "—"} <span className="text-xs font-medium text-gray-400">kWh/mes</span></p>
-                  <p className="text-xs text-gray-400">consumo atual</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-                  <TrendingDown className="w-4 h-4 text-blue-500" />
-                </div>
-                <div>
-                  <p className="text-sm font-black text-gray-900">{reductionPct > 0 ? `${fmt(reductionPct, 0)}%` : "—"}</p>
-                  <p className="text-xs text-gray-400">reducao energetica possivel</p>
-                </div>
-              </div>
-            </div>
-
-            {analysis?.aiSummary && (
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnostico da IA</p>
-                <p className="text-sm text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        {/* ── CARD 6: PROBLEMAS E ALERTAS ── */}
+        {/* ── PROBLEMAS E ALERTAS ── */}
         {(problems.length > 0 || level === "inefficient") && (
           <Card>
-            <SectionLabel icon={AlertTriangle} label="Problemas e Alertas" />
+            <SectionLabel icon={AlertTriangle} label="Problemas e Alertas Detectados" />
             <div className="px-6 py-4 space-y-3">
               {level === "inefficient" && (
                 <div className="flex items-start gap-3 rounded-lg bg-amber-50 border border-amber-200 p-4">
                   <BarChart2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-bold text-amber-800">Alto impacto de carbono no parque industrial</p>
+                    <p className="text-sm font-bold text-amber-800">Alto impacto de CO₂ no parque industrial</p>
                     <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
                       Este equipamento esta entre os de maior emissao de CO₂ e maior potencial de descarbonizacao da instalacao.
-                      Priorize o retrofit para reducao imediata das emissoes e do custo operacional.
+                      Priorize as acoes de reducao de emissoes para impacto imediato.
                     </p>
                   </div>
                 </div>
@@ -667,26 +655,49 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── Dados Tecnicos (colapsavel) ── */}
+        {/* ── 6. DADOS TECNICOS (ultimo, menor destaque) ── */}
         <Card>
           <button
             onClick={() => setShowTech(!showTech)}
             className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors"
           >
-            <span className="flex items-center gap-2 text-sm font-semibold text-gray-500">
-              <Factory className="w-4 h-4 text-gray-300" />
-              Dados Tecnicos do Equipamento
+            <span className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-widest">
+              <Factory className="w-3.5 h-3.5 text-gray-300" />
+              Dados Tecnicos e Consumo Energetico
             </span>
             {showTech
-              ? <ChevronUp className="w-4 h-4 text-gray-400" />
-              : <ChevronDown className="w-4 h-4 text-gray-400" />}
+              ? <ChevronUp className="w-4 h-4 text-gray-300" />
+              : <ChevronDown className="w-4 h-4 text-gray-300" />}
           </button>
           {showTech && (
             <div className="border-t border-gray-100 px-6 pb-5 pt-3">
+              {/* Consumo energetico inline */}
+              {(monthlyKwh > 0 || reductionPct > 0) && (
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  {monthlyKwh > 0 && (
+                    <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+                      <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-gray-700">{fmt(monthlyKwh)} <span className="font-normal text-gray-400">kWh/mes</span></p>
+                        <p className="text-xs text-gray-400">consumo energetico atual</p>
+                      </div>
+                    </div>
+                  )}
+                  {reductionPct > 0 && (
+                    <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+                      <TrendingDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-gray-700">{fmt(reductionPct, 0)}%</p>
+                        <p className="text-xs text-gray-400">reducao de emissoes possivel</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               {techRows.map(([label, value]) => (
                 <div key={String(label)} className="flex gap-3 py-2 border-b border-gray-50 last:border-0">
                   <span className="text-xs text-gray-400 w-44 shrink-0 font-medium pt-0.5">{label}</span>
-                  <span className="text-sm text-gray-700">{String(value)}</span>
+                  <span className="text-xs text-gray-600">{String(value)}</span>
                 </div>
               ))}
             </div>
@@ -694,7 +705,7 @@ export default function EquipmentDetail() {
         </Card>
 
         {/* ── Botoes de acao ── */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-1 pb-4">
+        <div className="flex flex-col sm:flex-row gap-3 pb-4">
           <Button
             variant="outline"
             className="flex-1 gap-2 h-11 border-gray-300 text-gray-700 hover:border-[#00B140] hover:text-[#00B140] rounded-lg"
