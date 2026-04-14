@@ -1,0 +1,283 @@
+import { useState, useRef } from "react";
+import { useLocation } from "wouter";
+import { useAnalyzeEquipment, useCreateEquipment } from "@workspace/api-client-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle } from "lucide-react";
+
+type TabType = "image" | "text";
+
+export default function Scan() {
+  const [, navigate] = useLocation();
+  const [activeTab, setActiveTab] = useState<TabType>("image");
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageMimeType, setImageMimeType] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [textDescription, setTextDescription] = useState("");
+  const [equipmentData, setEquipmentData] = useState({
+    type: "", brand: "", model: "", yearManufactured: "", voltage: "", current: "",
+    power: "", color: "", size: "", hoursPerDay: "", daysPerWeek: "",
+    sector: "", location: "", apparentCondition: "", operatorNotes: "",
+    noiseObserved: false, heatingObserved: false, vibrationObserved: false,
+  });
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const analyzeEquipment = useAnalyzeEquipment();
+  const createEquipment = useCreateEquipment();
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64 = result.split(",")[1];
+      setImageBase64(base64);
+      setImageMimeType(file.type);
+      setImagePreview(result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAnalyze = async () => {
+    setError(null);
+    if (activeTab === "image" && !imageBase64 && !textDescription) {
+      setError("Envie uma imagem ou adicione uma descrição para analisar.");
+      return;
+    }
+    if (activeTab === "text" && !textDescription) {
+      setError("Adicione uma descrição da máquina para analisar.");
+      return;
+    }
+
+    try {
+      let equipmentId: number | undefined;
+
+      if (equipmentData.type && equipmentData.brand && equipmentData.model) {
+        const eqResult = await createEquipment.mutateAsync({
+          name: `${equipmentData.type} - ${equipmentData.brand} ${equipmentData.model}`,
+          type: equipmentData.type || "Não especificado",
+          brand: equipmentData.brand || "Não especificado",
+          model: equipmentData.model || "Não especificado",
+          yearManufactured: equipmentData.yearManufactured ? parseInt(equipmentData.yearManufactured) : undefined,
+          voltage: equipmentData.voltage || undefined,
+          current: equipmentData.current || undefined,
+          power: equipmentData.power || undefined,
+          color: equipmentData.color || undefined,
+          size: equipmentData.size || undefined,
+          hoursPerDay: equipmentData.hoursPerDay ? parseFloat(equipmentData.hoursPerDay) : undefined,
+          daysPerWeek: equipmentData.daysPerWeek ? parseFloat(equipmentData.daysPerWeek) : undefined,
+          sector: equipmentData.sector || undefined,
+          location: equipmentData.location || undefined,
+          apparentCondition: equipmentData.apparentCondition || undefined,
+          operatorNotes: equipmentData.operatorNotes || undefined,
+          noiseObserved: equipmentData.noiseObserved,
+          heatingObserved: equipmentData.heatingObserved,
+          vibrationObserved: equipmentData.vibrationObserved,
+        });
+        equipmentId = eqResult.id;
+      }
+
+      const result = await analyzeEquipment.mutateAsync({
+        imageBase64: imageBase64 || undefined,
+        imageMimeType: imageMimeType || undefined,
+        textDescription: textDescription || undefined,
+        equipmentId: equipmentId ?? undefined,
+        equipmentData: {
+          type: equipmentData.type || undefined,
+          brand: equipmentData.brand || undefined,
+          model: equipmentData.model || undefined,
+          yearManufactured: equipmentData.yearManufactured ? parseInt(equipmentData.yearManufactured) : undefined,
+          voltage: equipmentData.voltage || undefined,
+          current: equipmentData.current || undefined,
+          power: equipmentData.power || undefined,
+          hoursPerDay: equipmentData.hoursPerDay ? parseFloat(equipmentData.hoursPerDay) : undefined,
+          daysPerWeek: equipmentData.daysPerWeek ? parseFloat(equipmentData.daysPerWeek) : undefined,
+          sector: equipmentData.sector || undefined,
+          apparentCondition: equipmentData.apparentCondition || undefined,
+          noiseObserved: equipmentData.noiseObserved,
+          heatingObserved: equipmentData.heatingObserved,
+          vibrationObserved: equipmentData.vibrationObserved,
+          operatorNotes: equipmentData.operatorNotes || undefined,
+        },
+      });
+
+      localStorage.setItem("a2es_analysis", JSON.stringify(result));
+      navigate("/suggestions");
+    } catch (err) {
+      setError("Falha na análise. Verifique a conexão e tente novamente.");
+    }
+  };
+
+  const isLoading = analyzeEquipment.isPending || createEquipment.isPending;
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-[#333333]">Escanear Máquina</h1>
+        <p className="text-gray-500 mt-1">Envie uma foto ou descreva o equipamento para análise com IA</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab("image")}
+          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === "image" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          <Camera className="w-4 h-4" /> Foto da Máquina
+        </button>
+        <button
+          onClick={() => setActiveTab("text")}
+          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === "text" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          <FileText className="w-4 h-4" /> Descrição Manual
+        </button>
+      </div>
+
+      {activeTab === "image" && (
+        <Card>
+          <CardHeader><CardTitle className="text-base text-[#333333]">Upload de Imagem</CardTitle></CardHeader>
+          <CardContent>
+            <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
+            {imagePreview ? (
+              <div className="space-y-3">
+                <img src={imagePreview} alt="Preview" className="w-full max-h-64 object-contain rounded border border-gray-200 bg-gray-50" />
+                <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
+                  Remover imagem
+                </Button>
+              </div>
+            ) : (
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full border-2 border-dashed border-gray-200 rounded-lg p-12 flex flex-col items-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
+              >
+                <Upload className="w-10 h-10 text-gray-300" />
+                <div className="text-center">
+                  <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
+                  <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
+                </div>
+              </button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {activeTab === "text" && (
+        <Card>
+          <CardHeader><CardTitle className="text-base text-[#333333]">Descrição do Equipamento</CardTitle></CardHeader>
+          <CardContent>
+            <Textarea
+              value={textDescription}
+              onChange={(e) => setTextDescription(e.target.value)}
+              placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
+              className="min-h-32 text-sm"
+            />
+            <p className="text-xs text-gray-400 mt-2">Quanto mais detalhes, mais preciso será o diagnóstico</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Equipment Data Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base text-[#333333] flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-[#00B140]" />
+            Dados do Equipamento (Opcional)
+          </CardTitle>
+          <p className="text-xs text-gray-500">Preencha o que souber — a IA usará essas informações para refinar a análise</p>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {[
+              { key: "type", label: "Tipo de Equipamento", placeholder: "Ex: Motor Elétrico" },
+              { key: "brand", label: "Marca", placeholder: "Ex: WEG, Siemens" },
+              { key: "model", label: "Modelo", placeholder: "Ex: W22 75cv" },
+              { key: "yearManufactured", label: "Ano de Fabricação", placeholder: "Ex: 2005" },
+              { key: "voltage", label: "Tensão", placeholder: "Ex: 380V" },
+              { key: "current", label: "Corrente", placeholder: "Ex: 118A" },
+              { key: "power", label: "Potência", placeholder: "Ex: 75cv / 55kW" },
+              { key: "color", label: "Cor", placeholder: "Ex: Cinza" },
+              { key: "size", label: "Tamanho/Porte", placeholder: "Ex: Grande" },
+              { key: "hoursPerDay", label: "Horas de Uso/Dia", placeholder: "Ex: 16" },
+              { key: "daysPerWeek", label: "Dias de Uso/Semana", placeholder: "Ex: 5" },
+              { key: "sector", label: "Setor", placeholder: "Ex: Produção" },
+              { key: "location", label: "Localização", placeholder: "Ex: Galpão A" },
+              { key: "apparentCondition", label: "Condição Aparente", placeholder: "Ex: Regular, sinais de desgaste" },
+            ].map(({ key, label, placeholder }) => (
+              <div key={key} className="space-y-1">
+                <Label className="text-xs text-gray-600">{label}</Label>
+                <Input
+                  value={(equipmentData as Record<string, string>)[key]}
+                  onChange={(e) => setEquipmentData(prev => ({ ...prev, [key]: e.target.value }))}
+                  placeholder={placeholder}
+                  className="text-sm h-8"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 space-y-1">
+            <Label className="text-xs text-gray-600">Observações do Operador</Label>
+            <Textarea
+              value={equipmentData.operatorNotes}
+              onChange={(e) => setEquipmentData(prev => ({ ...prev, operatorNotes: e.target.value }))}
+              placeholder="Problemas observados, comportamento incomum, histórico de manutenção..."
+              className="text-sm min-h-20"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-4">
+            {[
+              { key: "noiseObserved", label: "Ruído Anormal" },
+              { key: "heatingObserved", label: "Aquecimento Excessivo" },
+              { key: "vibrationObserved", label: "Vibração Excessiva" },
+            ].map(({ key, label }) => (
+              <div key={key} className="flex items-center gap-2">
+                <Checkbox
+                  id={key}
+                  checked={(equipmentData as Record<string, boolean>)[key]}
+                  onCheckedChange={(checked) => setEquipmentData(prev => ({ ...prev, [key]: !!checked }))}
+                />
+                <Label htmlFor={key} className="text-sm text-gray-700 cursor-pointer">{label}</Label>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {error && (
+        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      <Button
+        onClick={handleAnalyze}
+        disabled={isLoading}
+        className="w-full h-12 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold text-base"
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+            Analisando com IA...
+          </>
+        ) : (
+          <>
+            <Cpu className="w-5 h-5 mr-2" />
+            Analisar com Inteligência Artificial
+          </>
+        )}
+      </Button>
+    </div>
+  );
+}
