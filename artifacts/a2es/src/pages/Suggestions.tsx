@@ -104,15 +104,23 @@ export default function Suggestions() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [form, setForm] = useState<EquipmentForm | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [scanMode, setScanMode] = useState<"image" | "text">("text");
   const confirmAnalysis = useConfirmAnalysis();
 
   useEffect(() => {
     const stored = localStorage.getItem("a2es_analysis");
     const storedForm = localStorage.getItem("a2es_equipment_form");
+    const storedMode = localStorage.getItem("a2es_scan_mode") as "image" | "text" | null;
     if (!stored) { navigate("/scan"); return; }
     try {
-      setAnalysis(JSON.parse(stored));
+      const parsed: Analysis = JSON.parse(stored);
+      setAnalysis(parsed);
       if (storedForm) setForm(JSON.parse(storedForm));
+      if (storedMode) setScanMode(storedMode);
+      // Photo mode: auto-select highest confidence suggestion
+      if (storedMode === "image" && parsed.machineSuggestions?.length > 0) {
+        setSelected(0);
+      }
     } catch {
       navigate("/scan");
     }
@@ -131,6 +139,7 @@ export default function Suggestions() {
       });
       localStorage.removeItem("a2es_analysis");
       localStorage.removeItem("a2es_equipment_form");
+      localStorage.removeItem("a2es_scan_mode");
       // Navigate to the equipment that was just created or already existed
       const equipmentId = (result as Record<string, unknown>).equipmentId ?? analysis.equipmentId;
       navigate(equipmentId ? `/equipment/${equipmentId}` : "/equipment");
@@ -386,55 +395,57 @@ export default function Suggestions() {
           </div>
         )}
 
-        {/* ── CARD 6: CONFIRMACAO DO TIPO DA MAQUINA ── */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirme o Tipo da Maquina</p>
-            <p className="text-xs text-gray-500 mt-1">
-              Selecione qual opcao melhor descreve o equipamento analisado para salvar no acervo
-            </p>
-          </div>
-          <div className="p-4 space-y-3">
-            {analysis.machineSuggestions.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-8 text-gray-400">
-                <AlertTriangle className="w-8 h-8" />
-                <p className="text-sm">Nenhuma sugestao gerada. Tente com mais informacoes.</p>
-                <Button variant="outline" size="sm" onClick={() => navigate("/scan")}>Voltar para Analise</Button>
-              </div>
-            ) : (
-              analysis.machineSuggestions.map((suggestion, idx) => {
-                const conf = confidenceConfig[suggestion.confidence] ?? confidenceConfig.low;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setSelected(idx)}
-                    className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
-                      selected === idx
-                        ? "border-[#00B140] bg-green-50 shadow-sm"
-                        : "border-gray-100 bg-gray-50 hover:border-gray-300"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5 flex-1">
-                        {selected === idx
-                          ? <CheckCircle className="w-5 h-5 text-[#00B140] shrink-0 mt-0.5" />
-                          : <div className="w-5 h-5 rounded-full border-2 border-gray-300 shrink-0 mt-0.5" />
-                        }
-                        <div>
-                          <h3 className="font-bold text-sm text-gray-900 leading-snug">{suggestion.title}</h3>
-                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">{suggestion.description}</p>
+        {/* ── CARD 6: CONFIRMACAO DO TIPO DA MAQUINA (apenas no modo texto) ── */}
+        {scanMode === "text" && (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100">
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirme o Tipo da Maquina</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Selecione qual opcao melhor descreve o equipamento analisado para salvar no acervo
+              </p>
+            </div>
+            <div className="p-4 space-y-3">
+              {analysis.machineSuggestions.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 py-8 text-gray-400">
+                  <AlertTriangle className="w-8 h-8" />
+                  <p className="text-sm">Nenhuma sugestao gerada. Tente com mais informacoes.</p>
+                  <Button variant="outline" size="sm" onClick={() => navigate("/scan")}>Voltar para Analise</Button>
+                </div>
+              ) : (
+                analysis.machineSuggestions.map((suggestion, idx) => {
+                  const conf = confidenceConfig[suggestion.confidence] ?? confidenceConfig.low;
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setSelected(idx)}
+                      className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                        selected === idx
+                          ? "border-[#00B140] bg-green-50 shadow-sm"
+                          : "border-gray-100 bg-gray-50 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2.5 flex-1">
+                          {selected === idx
+                            ? <CheckCircle className="w-5 h-5 text-[#00B140] shrink-0 mt-0.5" />
+                            : <div className="w-5 h-5 rounded-full border-2 border-gray-300 shrink-0 mt-0.5" />
+                          }
+                          <div>
+                            <h3 className="font-bold text-sm text-gray-900 leading-snug">{suggestion.title}</h3>
+                            <p className="text-xs text-gray-500 mt-1 leading-relaxed">{suggestion.description}</p>
+                          </div>
                         </div>
+                        <span className={`text-xs font-medium px-2 py-1 rounded-lg border shrink-0 ${conf.color}`}>
+                          {conf.label}
+                        </span>
                       </div>
-                      <span className={`text-xs font-medium px-2 py-1 rounded-lg border shrink-0 ${conf.color}`}>
-                        {conf.label}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })
-            )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Botoes */}
         <div className="flex flex-col sm:flex-row gap-3 pb-4">

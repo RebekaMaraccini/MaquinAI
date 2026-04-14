@@ -211,6 +211,7 @@ export default function Scan() {
 
       await pollJobStatus(jobId);
       localStorage.setItem("a2es_equipment_form", JSON.stringify(equipmentData));
+      localStorage.setItem("a2es_scan_mode", activeTab);
       navigate("/suggestions");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Falha na análise. Verifique a conexão e tente novamente.";
