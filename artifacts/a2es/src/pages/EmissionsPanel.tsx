@@ -53,9 +53,9 @@ function todayAccumulated(eq: EquipmentEmission): number {
 }
 
 function fmtKg(v: number): string {
-  if (v >= 1000) return `${(v / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ton`;
-  if (v >= 1)    return `${v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} kg`;
-  return `${(v * 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} g`;
+  if (v >= 1000) return `${(v / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ton`;
+  if (v >= 1)    return `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`;
+  return `${(v * 1000).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} g`;
 }
 
 function fmtRate(perSec: number): string {
@@ -459,7 +459,7 @@ export default function EmissionsPanel() {
                   <div className="px-5 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
                     <p className="text-xs text-gray-400">
                       Projecao anual: <span className="font-semibold text-gray-600">
-                        {((eq.co2MonthlyKg * 12) / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} ton CO₂
+                        {((eq.co2MonthlyKg * 12) / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ton CO₂
                       </span>
                     </p>
                     <Link href={`/equipment/${eq.id}`}>
