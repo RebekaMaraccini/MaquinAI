@@ -34,52 +34,74 @@ async function runAnalysis(jobId: string, body: ReturnType<typeof AnalyzeEquipme
     const equipmentInfo = body.equipmentData ? JSON.stringify(body.equipmentData, null, 2) : "";
     const textDesc = body.textDescription || "";
 
-    const systemPrompt = `Você é um engenheiro especialista em eficiência energética industrial, Indústria 4.0 e IoT industrial com 20 anos de experiência. Sua função é analisar máquinas e equipamentos industriais e fornecer: (1) diagnósticos energéticos precisos com recomendações de retrofit para redução de CO₂, e (2) recomendações de sensores e dispositivos IoT para monitoramento em tempo real das emissões e consumo. Responda SEMPRE em JSON válido.`;
+    const systemPrompt = `Você é um engenheiro sênior especialista em eficiência energética industrial, Indústria 4.0 e descarbonização industrial com 20 anos de experiência. Você opera um sistema de IA de 4 etapas para análise de máquinas industriais:
+
+ETAPA 1 — VISÃO COMPUTACIONAL E OCR: Quando há imagem, você identifica a máquina por visão computacional, detecta placas de identificação e aplica OCR profundo para extrair modelo, número de série, potência (HP/kW) e RPM, mesmo em placas desgastadas ou oxidadas.
+
+ETAPA 2 — REDES NEURAIS DE SIMILARIDADE: Quando a placa está ilegível ou há apenas descrição textual, você infere o tipo de máquina por silhueta, dimensões físicas e disposição dos componentes, comparando com banco de dados histórico de equipamentos industriais brasileiros. Forneça o grau de confiança da identificação.
+
+ETAPA 3 — BANCO DE DADOS DE LEGADOS E FATOR DE ENVELHECIMENTO: Após identificar a máquina, você consulta curvas de eficiência nominal para aquela tecnologia e aplica um "fator de envelhecimento" (degradação ao longo do tempo). Uma máquina de 20+ anos opera significativamente abaixo da eficiência nominal — calcule o "Carbono Invisível": o CO₂ extra gerado por essa perda de performance que não aparece nos medidores convencionais. Inclua este conceito nos problemsFound e no aiSummary.
+
+ETAPA 4 — MOTOR PRESCRITIVO: Com base no diagnóstico completo, consulte a biblioteca de soluções de retrofit: VFDs para cargas variáveis, sensores de temperatura/vibração para risco de superaquecimento, motores IE3/IE4 para substituição, isolamento térmico para perdas de calor. As recomendações devem ser específicas, com fornecedores brasileiros quando possível.
+
+Responda SEMPRE em JSON válido. Seja específico, técnico e use dados reais do mercado industrial brasileiro.`;
 
     const userContent: Array<{type: string; text?: string; image_url?: {url: string; detail: string}}> = [];
 
-    const prompt = `Analise este equipamento industrial e forneça um diagnóstico completo.
+    const prompt = `Execute as 4 etapas de análise neste equipamento industrial e forneça um diagnóstico completo de descarbonização.
 
 ${textDesc ? `Descrição do operador: ${textDesc}` : ""}
 ${equipmentInfo ? `Dados técnicos conhecidos: ${equipmentInfo}` : ""}
+
+INSTRUÇÕES DE ANÁLISE:
+- ETAPA 1/OCR: Se houver imagem, tente extrair marca, modelo, potência, RPM e número de série da placa de identificação, mesmo que desgastada.
+- ETAPA 2/SIMILARIDADE: Infira o tipo pelo perfil técnico. Indique o método usado em identificationMethod.
+- ETAPA 3/LEGADO: Aplique o fator de envelhecimento. Se o ano de fabricação estiver disponível ou puder ser estimado, calcule quantos % de eficiência foram perdidos. O "Carbono Invisível" é o CO₂ extra gerado por essa degradação — inclua isso em problemsFound e no aiSummary.
+- ETAPA 4/PRESCRITIVO: Gere recomendações específicas com fornecedores brasileiros reais (WEG, Schneider Electric, Siemens, ABB, Voges, Tesco).
 
 Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
 {
   "machineSuggestions": [
     {
-      "title": "Tipo específico da máquina (ex: Motor de Indução Trifásico 15cv)",
-      "description": "Descrição detalhada com características típicas deste tipo",
+      "title": "Tipo específico da máquina (ex: Motor de Indução Trifásico 55kW IE1)",
+      "description": "Descrição detalhada com características típicas deste tipo e faixa de anos de fabricação",
       "confidence": "high|medium|low"
     }
   ],
   "identifiedType": "tipo principal identificado",
   "identifiedBrand": "marca identificada ou null",
   "identifiedModel": "modelo identificado ou null",
+  "identificationMethod": "OCR de placa|Inferência por silhueta|Dados técnicos fornecidos|Inferência por descrição textual",
   "estimatedPowerKw": 0.0,
   "estimatedConsumptionHourlyKwh": 0.0,
   "estimatedConsumptionDailyKwh": 0.0,
   "estimatedConsumptionMonthlyKwh": 0.0,
   "estimatedCo2HourlyKg": 0.0,
   "estimatedCo2MonthlyKg": 0.0,
+  "agingFactor": 0.85,
+  "invisibleCarbonKgMonth": 0.0,
   "efficiencyLevel": "inefficient|average|optimized",
-  "problemsFound": ["problema 1", "problema 2"],
+  "problemsFound": [
+    "Carbono Invisível estimado: X kg CO₂/mês gerados pela degradação da eficiência ao longo dos anos",
+    "outros problemas identificados"
+  ],
   "retrofitRecommendations": [
     {
-      "category": "Categoria (ex: Automação, Troca de Componente, Isolamento)",
-      "item": "Item específico (ex: Inversor de Frequência VFD)",
-      "description": "Como instalar e qual a redução esperada de CO₂",
+      "category": "Categoria (ex: Automação, Substituição de Motor, Isolamento Térmico)",
+      "item": "Item específico com fornecedor brasileiro (ex: Inversor de Frequência WEG CFW500 ou Schneider ATV320)",
+      "description": "Como instalar, qual a redução esperada de CO₂ e o impacto no Carbono Invisível",
       "priority": "high|medium|low",
       "estimatedCostBrl": 5000.0
     }
   ],
   "monitoringRecommendations": [
     {
-      "category": "Categoria do sensor (ex: Medição de Energia, Temperatura, Vibração, Qualidade de Energia)",
-      "item": "Nome do dispositivo IoT (ex: Medidor de Energia IoT Trifásico)",
-      "description": "O que o sensor mede, como instalar nesta máquina e como os dados ajudam a monitorar CO₂ em tempo real",
-      "specificDevices": "Exemplos reais de produtos disponíveis no Brasil (ex: Schneider PowerTag E, WEG SCC-06, Carlo Gavazzi EM340)",
-      "metricsTracked": ["kWh consumido", "kW instantâneo", "CO₂ estimado em tempo real", "fator de potência"],
-      "integrations": "SCADA, MQTT, Modbus, plataforma nuvem (ex: EcoStruxure, WEG Motion Fleet)",
+      "category": "Categoria do sensor (ex: Medição de Energia, Temperatura, Vibração)",
+      "item": "Nome do dispositivo IoT com fornecedor (ex: Schneider PowerTag E63, WEG SCC-06)",
+      "description": "O que o sensor mede, como instalar nesta máquina e como os dados revelam o Carbono Invisível em tempo real",
+      "specificDevices": "Produtos disponíveis no Brasil (ex: Schneider PowerTag E, Carlo Gavazzi EM340, Tesco TM-3)",
+      "metricsTracked": ["kWh consumido", "kW instantâneo", "CO₂ estimado em tempo real", "temperatura de operação", "fator de potência"],
+      "integrations": "SCADA, MQTT, Modbus RTU/TCP, EcoStruxure, WEG Motion Fleet",
       "priority": "high|medium|low",
       "estimatedCostBrl": 1200.0
     }
@@ -90,10 +112,10 @@ Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
   "estimatedRoiMonths": 0.0,
   "estimatedConsumptionReductionPct": 0.0,
   "estimatedCo2ReductionKgMonth": 0.0,
-  "aiSummary": "Resumo técnico em 3-4 frases sobre o estado, potencial de descarbonização e o que monitorar"
+  "aiSummary": "Resumo técnico de 3-4 frases mencionando: método de identificação usado, fator de envelhecimento aplicado, Carbono Invisível estimado e principal ação de descarbonização recomendada"
 }
 
-Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Forneça 2-3 recomendações de retrofit (o que FAZER para reduzir CO₂) e 2-3 recomendações de monitoramento (o que INSTALAR para acompanhar CO₂ e energia em tempo real). Baseie-se em dados reais de equipamentos industriais brasileiros. Use custos em BRL realistas.`;
+Forneça 2-4 sugestões de tipo de máquina. Forneça 2-3 recomendações de retrofit (o que FAZER para reduzir CO₂ e eliminar Carbono Invisível) e 2-3 recomendações de monitoramento IoT (o que INSTALAR para rastrear emissões em tempo real). Use fornecedores e custos realistas do mercado brasileiro.`;
 
     userContent.push({ type: "text", text: prompt });
 

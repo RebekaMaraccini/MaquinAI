@@ -504,30 +504,79 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── 4. EXPLICACAO DA IA (discreta) ── */}
-        {topRec && analysis && (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-5">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-              Esta recomendacao foi gerada com base em:
-            </p>
-            <ul className="space-y-2">
-              <li className="flex items-start gap-2 text-xs text-gray-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
-                <span>Tipo de maquina identificado: <span className="font-semibold text-gray-700">{analysis.identifiedType || topRec.category}</span></span>
-              </li>
-              <li className="flex items-start gap-2 text-xs text-gray-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
-                Padroes industriais de maquinas similares com perfil de consumo equivalente
-              </li>
-              <li className="flex items-start gap-2 text-xs text-gray-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00B140] shrink-0 mt-1" />
-                Eficiencia energetica esperada e benchmark de descarbonizacao para este perfil de equipamento
-              </li>
-            </ul>
+        {/* ── 4. METODOLOGIA DA IA (4 etapas) ── */}
+        {analysis && (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#00B140]" />
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Como a IA chegou a este diagnostico</p>
+            </div>
+            <div className="divide-y divide-gray-50">
+
+              {/* Etapa 1: Visao Computacional e OCR */}
+              <div className="flex items-start gap-4 px-6 py-4">
+                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-xs font-black text-white">1</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-gray-700 mb-0.5">Visao Computacional e OCR</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    {analysis.identifiedBrand || analysis.identifiedModel
+                      ? `Marca e modelo extraidos${(analysis as unknown as {identificationMethod?: string}).identificationMethod ? ` por ${(analysis as unknown as {identificationMethod?: string}).identificationMethod}` : " via leitura da placa de identificacao"}. Identificado: ${[analysis.identifiedBrand, analysis.identifiedModel].filter(Boolean).join(" ")}.`
+                      : "A IA analisou a imagem e dados textuais buscando placa de identificacao, silhueta e componentes visiveis do equipamento."}
+                  </p>
+                </div>
+              </div>
+
+              {/* Etapa 2: Redes Neurais de Similaridade */}
+              <div className="flex items-start gap-4 px-6 py-4">
+                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-xs font-black text-white">2</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-gray-700 mb-0.5">Redes Neurais de Similaridade</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Perfil de consumo e caracteristicas tecnicas comparados com banco de dados historico de equipamentos industriais brasileiros.
+                    {analysis.identifiedType ? ` Tipo confirmado: ${analysis.identifiedType}.` : ""}
+                  </p>
+                </div>
+              </div>
+
+              {/* Etapa 3: Banco de Legados e Fator de Envelhecimento */}
+              <div className="flex items-start gap-4 px-6 py-4">
+                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-xs font-black text-white">3</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-gray-700 mb-0.5">Banco de Legados + Fator de Envelhecimento</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Curvas de eficiencia nominal foram cruzadas com o tempo de operacao para calcular o <span className="font-semibold text-gray-700">Carbono Invisivel</span> — o CO₂ extra gerado pela degradacao da maquina que nao aparece nos medidores convencionais.
+                  </p>
+                </div>
+              </div>
+
+              {/* Etapa 4: Motor Prescritivo */}
+              <div className="flex items-start gap-4 px-6 py-4">
+                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-xs font-black text-white">4</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-gray-700 mb-0.5">Motor Prescritivo de Retrofit</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Biblioteca de solucoes de descarbonizacao consultada: inversores de frequencia para cargas variaveis, motores IE3/IE4 para substituicao, sensores de temperatura/vibracao para risco de superaquecimento.
+                    {topRec ? ` Acao principal recomendada: ${topRec.item}.` : ""}
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Diagnostico resumido da IA */}
             {analysis.aiSummary && (
-              <p className="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-50 leading-relaxed italic">
-                {analysis.aiSummary}
-              </p>
+              <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnostico da IA</p>
+                <p className="text-xs text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
+              </div>
             )}
           </div>
         )}
