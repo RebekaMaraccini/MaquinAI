@@ -8,7 +8,6 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Scan from "@/pages/Scan";
 import Suggestions from "@/pages/Suggestions";
-import Results from "@/pages/Results";
 import EquipmentList from "@/pages/EquipmentList";
 import EquipmentDetail from "@/pages/EquipmentDetail";
 import Dashboard from "@/pages/Dashboard";
@@ -32,7 +31,6 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/scan" component={Scan} />
         <Route path="/suggestions" component={Suggestions} />
-        <Route path="/results/:id" component={Results} />
         <Route path="/equipment" component={EquipmentList} />
         <Route path="/equipment/:id" component={EquipmentDetail} />
         <Route path="/emissions" component={EmissionsPanel} />

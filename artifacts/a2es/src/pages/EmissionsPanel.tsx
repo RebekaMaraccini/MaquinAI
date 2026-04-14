@@ -269,30 +269,32 @@ export default function EmissionsPanel() {
 
         {/* Hero total */}
         <div className="bg-[#007A33] rounded-xl overflow-hidden shadow-lg">
-          {/* Linha principal: total mensal — mesma escala do Dashboard ESG */}
+          {/* Linha principal: contador ao vivo */}
           <div className="px-6 pt-6 pb-4 grid md:grid-cols-2 gap-6 items-center">
             <div>
-              <p className="text-xs font-bold text-green-200 uppercase tracking-widest mb-1">Total Mensal Estimado</p>
-              <div className="text-4xl md:text-5xl font-black text-white tabular-nums tracking-tight">
-                {data.totalCo2MonthlyKg.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}
-                <span className="text-2xl font-semibold ml-2">kg/mês</span>
-              </div>
-              <p className="text-green-200 text-xs mt-1.5">
-                Mesmo indicador do Dashboard ESG · {(data.totalCo2AnnualTons).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ton CO₂/ano projetado
-              </p>
-            </div>
-            <div className="border-t md:border-t-0 md:border-l border-green-700 md:pl-6 pt-4 md:pt-0">
               <p className="text-xs font-bold text-green-200 uppercase tracking-widest mb-1 flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400" />
                 </span>
-                Emitido Hoje — Ao Vivo
+                Emissao em Tempo Real — Hoje
               </p>
-              <div className="text-2xl font-black text-white tabular-nums">
+              <div className="text-4xl md:text-5xl font-black text-white tabular-nums tracking-tight">
                 <LiveCounter co2PerSecond={data.totalCo2PerSecondKg} initialKg={totalToday} />
               </div>
-              <p className="text-green-300 text-xs mt-1">desde 00:00 · {fmtRate(data.totalCo2PerSecondKg)} agora</p>
+              <p className="text-green-200 text-xs mt-1.5">
+                CO₂ acumulado desde 00:00 · {fmtRate(data.totalCo2PerSecondKg)} agora
+              </p>
+            </div>
+            <div className="border-t md:border-t-0 md:border-l border-green-700 md:pl-6 pt-4 md:pt-0">
+              <p className="text-xs font-bold text-green-200 uppercase tracking-widest mb-1">Referencia Mensal</p>
+              <div className="text-2xl font-black text-green-100 tabular-nums">
+                {data.totalCo2MonthlyKg.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}
+                <span className="text-base font-semibold ml-1.5">kg/mês</span>
+              </div>
+              <p className="text-green-300 text-xs mt-1">
+                {(data.totalCo2AnnualTons).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ton CO₂/ano · ver Dashboard ESG
+              </p>
             </div>
           </div>
           <div className="border-t border-green-700 px-6 py-3 grid grid-cols-3 gap-4">

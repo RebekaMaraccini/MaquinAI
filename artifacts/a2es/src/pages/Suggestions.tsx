@@ -4,8 +4,8 @@ import { useConfirmAnalysis } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import {
   CheckCircle, ArrowRight, Loader2, AlertTriangle,
-  Zap, Leaf, TrendingDown, Target, Cpu,
-  Factory, Settings, Sparkles, Wifi, Radio,
+  Zap, Leaf, TrendingDown, Cpu,
+  Factory, Settings, Sparkles,
 } from "lucide-react";
 
 interface MachineSuggestion {
@@ -18,17 +18,6 @@ interface RetrofitRec {
   category: string;
   item: string;
   description: string;
-  priority: "high" | "medium" | "low";
-  estimatedCostBrl?: number;
-}
-
-interface MonitoringRec {
-  category: string;
-  item: string;
-  description: string;
-  specificDevices?: string;
-  metricsTracked?: string[];
-  integrations?: string;
   priority: "high" | "medium" | "low";
   estimatedCostBrl?: number;
 }
@@ -376,60 +365,7 @@ export default function Suggestions() {
           </div>
         )}
 
-        {/* ── CARD 4: MONITORAMENTO EM TEMPO REAL ── */}
-        {(analysis.monitoringRecommendations?.length ?? 0) > 0 && (
-          <div className="bg-white rounded-xl border border-blue-100 shadow-sm overflow-hidden border-t-4 border-t-blue-500">
-            <div className="px-6 py-4 bg-blue-50 border-b border-blue-100">
-              <div className="flex items-center gap-2">
-                <Wifi className="w-5 h-5 text-blue-600" />
-                <div>
-                  <p className="text-xs font-bold text-blue-700 uppercase tracking-widest leading-none mb-0.5">
-                    Monitoramento em Tempo Real de CO₂
-                  </p>
-                  <p className="text-xs text-blue-500">O que instalar para acompanhar as emissoes continuamente</p>
-                </div>
-              </div>
-            </div>
-            <div className="divide-y divide-gray-50">
-              {analysis.monitoringRecommendations!.map((rec, i) => (
-                <div key={i} className="px-6 py-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                      <Radio className="w-4 h-4 text-blue-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-blue-500 uppercase tracking-wide font-semibold mb-1">{rec.category}</p>
-                      <h4 className="font-bold text-gray-900 text-sm mb-1">{rec.item}</h4>
-                      <p className="text-xs text-gray-500 leading-relaxed mb-2">{rec.description}</p>
-                      {rec.specificDevices && (
-                        <p className="text-xs text-gray-400 mb-1.5">
-                          <span className="font-medium text-gray-500">Dispositivos: </span>{rec.specificDevices}
-                        </p>
-                      )}
-                      {rec.metricsTracked && rec.metricsTracked.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mb-2">
-                          {rec.metricsTracked.map((m, j) => (
-                            <span key={j} className="text-xs bg-blue-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{m}</span>
-                          ))}
-                        </div>
-                      )}
-                      {rec.estimatedCostBrl && (
-                        <p className="text-xs text-gray-400">
-                          Custo estimado:{" "}
-                          <span className="font-semibold text-gray-600">
-                            R$ {rec.estimatedCostBrl.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── CARD 5: PROBLEMAS ENCONTRADOS ── */}
+        {/* ── CARD 4: PROBLEMAS ENCONTRADOS ── */}
         {problems.length > 0 && (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
@@ -511,6 +447,14 @@ export default function Suggestions() {
             </div>
           </div>
         )}
+
+        {/* Nota informativa */}
+        <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-3 flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-[#00B140] shrink-0 mt-0.5" />
+          <p className="text-xs text-[#007A33] leading-relaxed">
+            Ao confirmar, o plano completo de retrofit, recomendacoes de monitoramento IoT e o relatorio BNDES serao gerados e ficam disponiveis na ficha do equipamento.
+          </p>
+        </div>
 
         {/* Botoes */}
         <div className="flex flex-col sm:flex-row gap-3 pb-4">
