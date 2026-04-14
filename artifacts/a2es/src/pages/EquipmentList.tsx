@@ -4,31 +4,49 @@ import { useListEquipment } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Plus, Search, MapPin, Zap, Leaf, Wrench, Factory } from "lucide-react";
+import { Loader2, Plus, Search, MapPin, Zap, Leaf, Factory, Hash, X } from "lucide-react";
 import type { Equipment } from "@workspace/api-client-react";
 
 function EfficiencyBadge({ level }: { level?: string | null }) {
-  if (!level) return <span className="text-xs text-gray-400 px-2 py-1 bg-gray-100 rounded-full">Não analisado</span>;
-  const map = {
-    inefficient: { label: "Ineficiente", className: "efficiency-badge-inefficient" },
-    average: { label: "Efic. Média", className: "efficiency-badge-average" },
-    optimized: { label: "Otimizado", className: "efficiency-badge-optimized" },
+  if (!level) return <span className="text-xs text-gray-400 px-2 py-1 bg-gray-100 rounded-full">Nao analisado</span>;
+  const map: Record<string, { label: string; className: string }> = {
+    inefficient: { label: "Ineficiente",  className: "bg-red-500 text-white" },
+    average:     { label: "Efic. Media",  className: "bg-amber-400 text-white" },
+    optimized:   { label: "Otimizado",    className: "bg-[#00B140] text-white" },
   };
-  const b = map[level as keyof typeof map];
+  const b = map[level];
   if (!b) return null;
-  return <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${b.className}`}>{b.label}</span>;
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${b.className}`}>
+      {b.label}
+    </span>
+  );
 }
 
 function RetrofitBadge({ status }: { status?: string | null }) {
   if (!status || status === "not_needed") return null;
-  const map = {
-    pending: { label: "Retrofit Pendente", className: "bg-amber-50 text-amber-700 border-amber-200" },
-    in_progress: { label: "Em Andamento", className: "bg-blue-50 text-blue-700 border-blue-200" },
-    completed: { label: "Concluído", className: "bg-green-50 text-green-700 border-green-200" },
+  const map: Record<string, { label: string; className: string }> = {
+    pending:     { label: "Retrofit Pendente", className: "bg-amber-50 text-amber-700 border-amber-200" },
+    in_progress: { label: "Em Andamento",      className: "bg-blue-50 text-blue-700 border-blue-200"   },
+    completed:   { label: "Concluido",          className: "bg-green-50 text-green-700 border-green-200" },
   };
-  const b = map[status as keyof typeof map];
+  const b = map[status];
   if (!b) return null;
-  return <span className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium ${b.className}`}>{b.label}</span>;
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium ${b.className}`}>
+      {b.label}
+    </span>
+  );
+}
+
+function LogisticsCodeBadge({ code }: { code?: string | null }) {
+  if (!code) return null;
+  return (
+    <div className="flex items-center gap-1 text-xs font-mono font-bold text-[#007A33] bg-green-50 border border-green-200 px-2 py-0.5 rounded-md w-fit">
+      <Hash className="w-3 h-3" />
+      {code}
+    </div>
+  );
 }
 
 function EquipmentCard({ eq }: { eq: Equipment }) {
@@ -36,37 +54,40 @@ function EquipmentCard({ eq }: { eq: Equipment }) {
   return (
     <div
       onClick={() => navigate(`/equipment/${eq.id}`)}
-      className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all cursor-pointer overflow-hidden group"
+      className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#00B140]/30 transition-all cursor-pointer overflow-hidden group"
     >
-      <div className="h-36 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative">
+      <div className="h-32 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative">
         {eq.imageUrl ? (
           <img src={eq.imageUrl} alt={eq.name} className="w-full h-full object-cover" />
         ) : (
-          <Factory className="w-12 h-12 text-gray-200 group-hover:text-gray-300 transition-colors" />
+          <Factory className="w-10 h-10 text-gray-200 group-hover:text-gray-300 transition-colors" />
         )}
         <div className="absolute top-2 right-2">
           <EfficiencyBadge level={eq.efficiencyLevel} />
         </div>
       </div>
 
-      <div className="p-4 space-y-2">
+      <div className="p-4 space-y-2.5">
+        {/* Código logístico — destaque no topo */}
+        <LogisticsCodeBadge code={(eq as Equipment & { logisticsCode?: string }).logisticsCode} />
+
         <div>
-          <h3 className="font-semibold text-[#333333] text-sm leading-tight">{eq.name}</h3>
-          <p className="text-xs text-gray-500 mt-0.5">{eq.brand} · {eq.model}</p>
+          <h3 className="font-bold text-[#333333] text-sm leading-tight">{eq.name}</h3>
+          <p className="text-xs text-gray-500 mt-0.5">{[eq.brand, eq.model].filter(Boolean).join(" · ")}</p>
         </div>
 
         {(eq.sector || eq.location) && (
           <div className="flex items-center gap-1 text-xs text-gray-400">
-            <MapPin className="w-3 h-3" />
-            <span>{[eq.sector, eq.location].filter(Boolean).join(" — ")}</span>
+            <MapPin className="w-3 h-3 shrink-0" />
+            <span className="truncate">{[eq.sector, eq.location].filter(Boolean).join(" — ")}</span>
           </div>
         )}
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex items-center gap-3 flex-wrap">
           {eq.estimatedConsumptionMonthlyKwh && (
             <div className="flex items-center gap-1 text-xs text-gray-500">
               <Zap className="w-3 h-3 text-amber-500" />
-              {eq.estimatedConsumptionMonthlyKwh.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kWh/mês
+              {eq.estimatedConsumptionMonthlyKwh.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kWh/mes
             </div>
           )}
           {eq.estimatedCo2MonthlyKg && (
@@ -85,47 +106,83 @@ function EquipmentCard({ eq }: { eq: Equipment }) {
 
 export default function EquipmentList() {
   const [, navigate] = useLocation();
-  const [search, setSearch] = useState("");
+  const [search, setSearch]       = useState("");
   const [efficiency, setEfficiency] = useState("all");
 
   const { data: equipment, isLoading } = useListEquipment({
-    search: search || undefined,
+    search:     search || undefined,
     efficiency: efficiency !== "all" ? efficiency as "inefficient" | "average" | "optimized" : undefined,
   });
+
+  const hasFilters = search || efficiency !== "all";
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 md:px-6 py-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#333333]">Acervo de Equipamentos</h1>
-          <p className="text-gray-500 mt-1 text-sm">Inventário inteligente dos ativos industriais</p>
+          <h1 className="text-2xl font-black text-[#333333]">Acervo de Equipamentos</h1>
+          <p className="text-gray-500 mt-1 text-sm">Inventario inteligente dos ativos industriais</p>
         </div>
-        <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2">
+        <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2 font-semibold">
           <Plus className="w-4 h-4" /> Adicionar Equipamento
         </Button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      {/* Barra de pesquisa e filtros */}
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-3">
+        {/* Campo de busca */}
+        <div className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar equipamento..."
-            className="pl-9 text-sm"
+            placeholder="Buscar por nome, codigo (ex: PRO-MOT-0001), setor, tipo, marca, localizacao..."
+            className="pl-9 pr-8 text-sm font-mono placeholder:font-sans"
           />
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
-        <Select value={efficiency} onValueChange={setEfficiency}>
-          <SelectTrigger className="w-48 text-sm">
-            <SelectValue placeholder="Filtrar por eficiência" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="inefficient">Ineficiente</SelectItem>
-            <SelectItem value="average">Eficiência Média</SelectItem>
-            <SelectItem value="optimized">Otimizado</SelectItem>
-          </SelectContent>
-        </Select>
+
+        {/* Filtros */}
+        <div className="flex flex-wrap gap-2 items-center">
+          <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Filtrar por:</p>
+          <Select value={efficiency} onValueChange={setEfficiency}>
+            <SelectTrigger className="w-44 h-8 text-xs">
+              <SelectValue placeholder="Eficiencia" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os niveis</SelectItem>
+              <SelectItem value="inefficient">Ineficiente</SelectItem>
+              <SelectItem value="average">Eficiencia Media</SelectItem>
+              <SelectItem value="optimized">Otimizado</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {hasFilters && (
+            <button
+              onClick={() => { setSearch(""); setEfficiency("all"); }}
+              className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500 px-2 py-1 rounded border border-gray-200 hover:border-red-200 transition-colors"
+            >
+              <X className="w-3 h-3" /> Limpar filtros
+            </button>
+          )}
+        </div>
+
+        {/* Dica de busca por código */}
+        <div className="flex items-start gap-2 p-2.5 bg-green-50 border border-green-100 rounded-lg">
+          <Hash className="w-3.5 h-3.5 text-[#00B140] mt-0.5 shrink-0" />
+          <p className="text-xs text-[#007A33] leading-relaxed">
+            <strong>Codigo logistico:</strong> cada maquina tem um codigo unico no formato{" "}
+            <span className="font-mono font-bold">SETOR-TIPO-XXXX</span>{" "}
+            (ex: <span className="font-mono">PRO-MOT-0001</span>). Busque por qualquer parte do codigo, setor ou tipo de equipamento.
+          </p>
+        </div>
       </div>
 
       {isLoading ? (
@@ -136,16 +193,31 @@ export default function EquipmentList() {
         <div className="flex flex-col items-center gap-4 py-20 text-gray-400">
           <Factory className="w-16 h-16" />
           <div className="text-center">
-            <p className="font-medium text-gray-500">Nenhum equipamento cadastrado</p>
-            <p className="text-sm mt-1">Escaneie sua primeira máquina para começar</p>
+            <p className="font-medium text-gray-500">
+              {hasFilters ? "Nenhum equipamento encontrado para esta busca" : "Nenhum equipamento cadastrado"}
+            </p>
+            <p className="text-sm mt-1">
+              {hasFilters
+                ? "Tente outros termos ou limpe os filtros"
+                : "Escaneie sua primeira maquina para comecar"}
+            </p>
           </div>
-          <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white mt-2">
-            Escanear Máquina
-          </Button>
+          {hasFilters ? (
+            <Button variant="outline" onClick={() => { setSearch(""); setEfficiency("all"); }}>
+              Limpar filtros
+            </Button>
+          ) : (
+            <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white mt-2">
+              Escanear Maquina
+            </Button>
+          )}
         </div>
       ) : (
         <>
-          <p className="text-sm text-gray-400">{equipment.length} equipamento{equipment.length !== 1 ? "s" : ""} encontrado{equipment.length !== 1 ? "s" : ""}</p>
+          <p className="text-sm text-gray-400">
+            {equipment.length} equipamento{equipment.length !== 1 ? "s" : ""} encontrado{equipment.length !== 1 ? "s" : ""}
+            {hasFilters && <span className="ml-1">para a busca atual</span>}
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {equipment.map((eq) => <EquipmentCard key={eq.id} eq={eq} />)}
           </div>

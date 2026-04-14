@@ -5,7 +5,7 @@ import {
   Loader2, ArrowLeft, FileText, MessageSquare,
   Zap, Leaf, TrendingDown, AlertTriangle,
   CheckCircle, Factory, ChevronDown, ChevronUp, BarChart2,
-  DollarSign, Target, Sparkles, Wind,
+  DollarSign, Target, Sparkles, Hash,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -215,6 +215,12 @@ export default function EquipmentDetail() {
                   <p className="text-gray-500 text-sm mt-0.5">
                     {[equipment.brand, equipment.model].filter(Boolean).join(" · ")}
                   </p>
+                )}
+                {(equipment as typeof equipment & { logisticsCode?: string }).logisticsCode && (
+                  <div className="flex items-center gap-1 mt-2 text-xs font-mono font-bold text-[#007A33] bg-green-50 border border-green-200 px-2 py-1 rounded-md w-fit">
+                    <Hash className="w-3 h-3" />
+                    {(equipment as typeof equipment & { logisticsCode?: string }).logisticsCode}
+                  </div>
                 )}
               </div>
               <div className="flex flex-col items-end gap-2 shrink-0">

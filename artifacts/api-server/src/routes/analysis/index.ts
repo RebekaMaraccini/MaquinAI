@@ -5,6 +5,7 @@ import { analysisTable, equipmentTable } from "@workspace/db";
 import { AnalyzeEquipmentBody, ConfirmAnalysisBody, GetEquipmentAnalysisParams, ConfirmAnalysisParams } from "@workspace/api-zod";
 import { eq, desc } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { generateLogisticsCode } from "../equipment";
 
 const router = Router();
 
@@ -282,6 +283,12 @@ router.post("/analysis/:id/confirm", async (req, res) => {
         .returning();
 
       equipmentId = newEquipment.id;
+
+      // Gera código logístico com o ID real
+      const code = generateLogisticsCode(newEquipment.id, newEquipment.sector, newEquipment.type);
+      await db.update(equipmentTable)
+        .set({ logisticsCode: code })
+        .where(eq(equipmentTable.id, newEquipment.id));
     } else {
       await db
         .update(equipmentTable)
