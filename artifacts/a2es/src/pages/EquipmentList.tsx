@@ -117,11 +117,16 @@ export default function EquipmentList() {
   const hasFilters = search || efficiency !== "all";
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 md:px-6 py-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
+    <div className="bg-[#F5F5F5] min-h-screen">
+    <div className="space-y-6 max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#333333]">Acervo de Equipamentos</h1>
-          <p className="text-gray-500 mt-1 text-sm">Inventario inteligente dos ativos industriais</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Factory className="w-4 h-4 text-[#00B140]" />
+            <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest">Inventario</p>
+          </div>
+          <h1 className="text-2xl font-black text-gray-900">Acervo de Equipamentos</h1>
+          <p className="text-sm text-gray-500 mt-1">Gestao inteligente dos ativos industriais</p>
         </div>
         <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2 font-semibold">
           <Plus className="w-4 h-4" /> Adicionar Equipamento
@@ -223,6 +228,7 @@ export default function EquipmentList() {
           </div>
         </>
       )}
+    </div>
     </div>
   );
 }

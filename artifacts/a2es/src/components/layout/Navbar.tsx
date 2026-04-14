@@ -1,23 +1,30 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, Activity, BarChart2, Cpu, Factory, MessageSquare } from "lucide-react";
 
-const navLinks = [
-  { href: "/scan", label: "Diagnóstico IA" },
-  { href: "/equipment", label: "Acervo" },
-  { href: "/emissions", label: "Emissoes ao Vivo" },
-  { href: "/dashboard", label: "Dashboard ESG" },
-  { href: "/chat", label: "Especialista IA" },
+const coreLinks = [
+  { href: "/scan",      label: "Diagnostico IA",   icon: Cpu },
+  { href: "/equipment", label: "Acervo",            icon: Factory },
+  { href: "/emissions", label: "Monitoramento",     icon: Activity },
+];
+
+const toolLinks = [
+  { href: "/dashboard", label: "Dashboard ESG",    icon: BarChart2 },
+  { href: "/chat",      label: "Consultor IA",      icon: MessageSquare },
 ];
 
 export function Navbar() {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isActive = (href: string) =>
+    location === href || (href !== "/" && location.startsWith(href));
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center h-16 gap-8">
+        <div className="flex items-center h-16 gap-6">
+
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 no-underline shrink-0">
             <div className="flex items-center gap-0.5">
@@ -31,27 +38,51 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1 flex-1">
-            {navLinks.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className={`px-4 py-2 text-sm font-medium transition-colors no-underline border-b-2 ${
-                  location === href || location.startsWith(href)
-                    ? "border-[#00B140] text-[#00B140]"
-                    : "border-transparent text-[#333333] hover:text-[#00B140] hover:border-gray-200"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
+          <div className="hidden md:flex items-center flex-1">
+            {/* Fluxo principal */}
+            <div className="flex items-center">
+              {coreLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`px-3.5 py-2 text-sm font-medium transition-colors no-underline border-b-2 ${
+                    isActive(href)
+                      ? "border-[#00B140] text-[#00B140]"
+                      : "border-transparent text-gray-600 hover:text-[#00B140] hover:border-gray-200"
+                  }`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+
+            {/* Separador */}
+            <span className="w-px h-5 bg-gray-200 mx-3 shrink-0" />
+
+            {/* Ferramentas */}
+            <div className="flex items-center">
+              {toolLinks.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium transition-colors no-underline border-b-2 ${
+                    isActive(href)
+                      ? "border-[#00B140] text-[#00B140]"
+                      : "border-transparent text-gray-500 hover:text-[#00B140] hover:border-gray-200"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {label}
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* CTA */}
-          <div className="hidden md:flex items-center gap-3 ml-auto">
+          <div className="hidden md:flex items-center ml-auto shrink-0">
             <Link href="/scan" className="no-underline">
               <button className="bg-[#00B140] hover:bg-[#007A33] text-white text-sm font-semibold px-5 py-2 transition-colors">
-                Analisar Máquina
+                Analisar Maquina
               </button>
             </Link>
           </div>
@@ -69,24 +100,44 @@ export function Navbar() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="md:hidden border-t border-gray-200 bg-white">
-          {navLinks.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMobileOpen(false)}
-              className={`block px-6 py-3 text-sm font-medium border-l-4 no-underline ${
-                location === href
-                  ? "border-[#00B140] text-[#00B140] bg-green-50"
-                  : "border-transparent text-[#333333]"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-          <div className="px-6 py-4">
+          <div className="px-4 py-2">
+            <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest px-2 py-1.5">Plataforma</p>
+            {coreLinks.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg no-underline mb-0.5 ${
+                  isActive(href)
+                    ? "bg-green-50 text-[#00B140]"
+                    : "text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                {label}
+              </Link>
+            ))}
+            <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest px-2 py-1.5 mt-2">Ferramentas</p>
+            {toolLinks.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg no-underline mb-0.5 ${
+                  isActive(href)
+                    ? "bg-green-50 text-[#00B140]"
+                    : "text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                {label}
+              </Link>
+            ))}
+          </div>
+          <div className="px-4 py-3 border-t border-gray-100">
             <Link href="/scan" onClick={() => setMobileOpen(false)}>
               <button className="w-full bg-[#00B140] text-white text-sm font-semibold py-3">
-                Analisar Máquina
+                Analisar Maquina
               </button>
             </Link>
           </div>
