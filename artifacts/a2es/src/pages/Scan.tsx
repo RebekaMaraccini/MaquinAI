@@ -1,13 +1,13 @@
 import { useState, useRef } from "react";
 import { useLocation } from "wouter";
-import { useAnalyzeEquipment, useCreateEquipment } from "@workspace/api-client-react";
+import { useCreateEquipment } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle } from "lucide-react";
+import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle, CheckCircle2 } from "lucide-react";
 
 type TabType = "image" | "text";
 
@@ -25,9 +25,10 @@ export default function Scan() {
     noiseObserved: false, heatingObserved: false, vibrationObserved: false,
   });
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [progressMessages, setProgressMessages] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const analyzeEquipment = useAnalyzeEquipment();
   const createEquipment = useCreateEquipment();
 
   const compressImage = (file: File): Promise<{ base64: string; mimeType: string; preview: string }> => {
@@ -70,6 +71,7 @@ export default function Scan() {
       setImageBase64(base64);
       setImageMimeType(mimeType);
       setImagePreview(preview);
+      setError(null);
     } catch {
       setError("Não foi possível processar a imagem. Tente outro arquivo.");
     }
@@ -77,6 +79,7 @@ export default function Scan() {
 
   const handleAnalyze = async () => {
     setError(null);
+    setProgressMessages([]);
     if (activeTab === "image" && !imageBase64 && !textDescription) {
       setError("Envie uma imagem ou adicione uma descrição para analisar.");
       return;
@@ -85,6 +88,8 @@ export default function Scan() {
       setError("Adicione uma descrição da máquina para analisar.");
       return;
     }
+
+    setIsLoading(true);
 
     try {
       let equipmentId: number | undefined;
@@ -114,7 +119,7 @@ export default function Scan() {
         equipmentId = eqResult.id;
       }
 
-      const result = await analyzeEquipment.mutateAsync({
+      const payload = {
         imageBase64: imageBase64 || undefined,
         imageMimeType: imageMimeType || undefined,
         textDescription: textDescription || undefined,
@@ -136,16 +141,57 @@ export default function Scan() {
           vibrationObserved: equipmentData.vibrationObserved,
           operatorNotes: equipmentData.operatorNotes || undefined,
         },
+      };
+
+      const response = await fetch("/api/analysis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
 
-      localStorage.setItem("a2es_analysis", JSON.stringify(result));
-      navigate("/suggestions");
+      if (!response.ok || !response.body) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const event = JSON.parse(line.slice(6));
+            if (event.type === "progress") {
+              setProgressMessages(prev => [...prev, event.message]);
+            } else if (event.type === "result") {
+              localStorage.setItem("a2es_analysis", JSON.stringify(event.data));
+              navigate("/suggestions");
+              return;
+            } else if (event.type === "error") {
+              throw new Error(event.message);
+            }
+          } catch (parseErr) {
+            // skip malformed events
+          }
+        }
+      }
+
+      throw new Error("Análise encerrada sem resultado.");
     } catch (err) {
-      setError("Falha na análise. Verifique a conexão e tente novamente.");
+      const msg = err instanceof Error ? err.message : "Falha na análise. Verifique a conexão e tente novamente.";
+      setError(msg);
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  const isLoading = analyzeEquipment.isPending || createEquipment.isPending;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -284,6 +330,22 @@ export default function Scan() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Progress */}
+      {isLoading && progressMessages.length > 0 && (
+        <div className="border border-gray-200 rounded-lg p-4 space-y-2 bg-green-50">
+          {progressMessages.map((msg, i) => (
+            <div key={i} className="flex items-center gap-2 text-sm text-[#333333]">
+              {i < progressMessages.length - 1 ? (
+                <CheckCircle2 className="w-4 h-4 text-[#00B140] shrink-0" />
+              ) : (
+                <Loader2 className="w-4 h-4 text-[#00B140] animate-spin shrink-0" />
+              )}
+              <span className={i < progressMessages.length - 1 ? "text-gray-400 line-through" : "font-medium"}>{msg}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {error && (
         <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">

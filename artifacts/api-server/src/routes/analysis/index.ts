@@ -28,8 +28,19 @@ router.get("/equipment/:id/analysis", async (req, res) => {
 });
 
 router.post("/analysis", async (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const sendEvent = (data: object) => {
+    res.write(`data: ${JSON.stringify(data)}\n\n`);
+  };
+
   try {
     const body = AnalyzeEquipmentBody.parse(req.body);
+
+    sendEvent({ type: "progress", message: "Processando dados do equipamento..." });
 
     const equipmentInfo = body.equipmentData ? JSON.stringify(body.equipmentData, null, 2) : "";
     const textDesc = body.textDescription || "";
@@ -38,7 +49,7 @@ router.post("/analysis", async (req, res) => {
 
     const userContent: Array<{type: string; text?: string; image_url?: {url: string; detail: string}}> = [];
 
-    let prompt = `Analise este equipamento industrial e forneça um diagnóstico completo.
+    const prompt = `Analise este equipamento industrial e forneça um diagnóstico completo.
 
 ${textDesc ? `Descrição do operador: ${textDesc}` : ""}
 ${equipmentInfo ? `Dados técnicos conhecidos: ${equipmentInfo}` : ""}
@@ -93,6 +104,9 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
           detail: "high"
         }
       });
+      sendEvent({ type: "progress", message: "Analisando imagem com visão computacional..." });
+    } else {
+      sendEvent({ type: "progress", message: "Consultando base de conhecimento industrial..." });
     }
 
     const completion = await openai.chat.completions.create({
@@ -104,6 +118,8 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
       ],
     });
 
+    sendEvent({ type: "progress", message: "Gerando diagnóstico de eficiência..." });
+
     const rawContent = completion.choices[0]?.message?.content || "{}";
     let aiData: Record<string, unknown> = {};
     try {
@@ -114,6 +130,8 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
     } catch {
       aiData = {};
     }
+
+    sendEvent({ type: "progress", message: "Salvando resultado no banco de dados..." });
 
     const [analysis] = await db.insert(analysisTable).values({
       equipmentId: body.equipmentId ?? null,
@@ -151,10 +169,12 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
       }).where(eq(equipmentTable.id, body.equipmentId));
     }
 
-    res.json(analysis);
+    sendEvent({ type: "result", data: analysis });
+    res.end();
   } catch (err) {
     req.log.error({ err }, "Failed to analyze equipment");
-    res.status(500).json({ error: "Analysis failed" });
+    sendEvent({ type: "error", message: "Falha na análise. Verifique a conexão e tente novamente." });
+    res.end();
   }
 });
 
