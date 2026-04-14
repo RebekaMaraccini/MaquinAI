@@ -223,11 +223,34 @@ export default function EquipmentDetail() {
                   </p>
                 )}
                 <h1 className="text-2xl font-black text-gray-900 leading-tight">{equipment.name}</h1>
-                {(equipment.brand || equipment.model) && (
-                  <p className="text-gray-500 text-sm mt-0.5">
-                    {[equipment.brand, equipment.model].filter(Boolean).join(" · ")}
-                  </p>
-                )}
+                {/* Linha de identificacao: marca · modelo · ano */}
+                <div className="flex items-center flex-wrap gap-2 mt-1.5">
+                  {equipment.brand && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                      {equipment.brand}
+                    </span>
+                  )}
+                  {equipment.model && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                      {equipment.model}
+                    </span>
+                  )}
+                  {equipment.yearManufactured && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold bg-[#005B2A] text-white px-2 py-0.5 rounded-full">
+                      {equipment.yearManufactured}
+                    </span>
+                  )}
+                  {analysis?.identifiedBrand && !equipment.brand && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                      {analysis.identifiedBrand}
+                    </span>
+                  )}
+                  {analysis?.identifiedModel && !equipment.model && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                      {analysis.identifiedModel}
+                    </span>
+                  )}
+                </div>
                 {(equipment as typeof equipment & { logisticsCode?: string }).logisticsCode && (
                   <div className="flex items-center gap-1 mt-2 text-xs font-mono font-bold text-[#007A33] bg-green-50 border border-green-200 px-2 py-1 rounded-md w-fit">
                     <Hash className="w-3 h-3" />
@@ -249,6 +272,67 @@ export default function EquipmentDetail() {
             <p className="text-sm text-gray-500 mt-3 leading-relaxed">{status.sublabel}</p>
           </div>
         </Card>
+
+        {/* ── 1b. COMPONENTES DETECTADOS ── */}
+        {(() => {
+          type DetectedComponent = { name: string; type: string; specs?: string; condition?: string; co2Impact?: string };
+          const comps = ((analysis as unknown as { detectedComponents?: DetectedComponent[] })?.detectedComponents ?? []);
+          if (comps.length === 0) return null;
+
+          const conditionStyle: Record<string, { bg: string; text: string; dot: string }> = {
+            critico:  { bg: "bg-red-50",    text: "text-red-700",    dot: "bg-red-500" },
+            degradado:{ bg: "bg-orange-50", text: "text-orange-700", dot: "bg-orange-500" },
+            regular:  { bg: "bg-yellow-50", text: "text-yellow-700", dot: "bg-yellow-500" },
+            bom:      { bg: "bg-green-50",  text: "text-[#007A33]",  dot: "bg-[#00B140]" },
+          };
+          const typeIcon: Record<string, string> = {
+            motor: "M", painel: "P", ventilacao: "V", bomba: "B",
+            compressor: "C", transformador: "T", sensor: "S", outro: "O",
+          };
+
+          return (
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#005B2A] flex items-center justify-center">
+                  <span className="text-[9px] font-black text-white">C</span>
+                </div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Componentes Detectados</p>
+                <span className="ml-auto text-xs font-bold text-gray-400">{comps.length} componente{comps.length !== 1 ? "s" : ""}</span>
+              </div>
+              <div className="divide-y divide-gray-50">
+                {comps.map((comp, i) => {
+                  const cs = conditionStyle[comp.condition ?? "regular"] ?? conditionStyle["regular"];
+                  return (
+                    <div key={i} className="flex items-start gap-4 px-6 py-4">
+                      <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="text-xs font-black text-gray-500">{typeIcon[comp.type] ?? "O"}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-bold text-gray-800">{comp.name}</p>
+                          {comp.condition && (
+                            <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${cs.bg} ${cs.text}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${cs.dot}`} />
+                              {comp.condition.charAt(0).toUpperCase() + comp.condition.slice(1)}
+                            </span>
+                          )}
+                          {comp.co2Impact === "alto" && (
+                            <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                              Impacto CO₂ alto
+                            </span>
+                          )}
+                        </div>
+                        {comp.specs && (
+                          <p className="text-xs text-gray-500 mt-0.5">{comp.specs}</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ── 2. IMPACTO DE CARBONO (destaque principal) ── */}
         {co2Monthly > 0 && (

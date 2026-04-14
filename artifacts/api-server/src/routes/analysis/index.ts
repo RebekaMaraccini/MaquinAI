@@ -72,6 +72,16 @@ Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
   "identifiedBrand": "marca identificada ou null",
   "identifiedModel": "modelo identificado ou null",
   "identificationMethod": "OCR de placa|Inferência por silhueta|Dados técnicos fornecidos|Inferência por descrição textual",
+  "estimatedYearManufactured": 0,
+  "detectedComponents": [
+    {
+      "name": "Nome do componente (ex: Motor Principal, Painel de Controle, Ventilador de Resfriamento)",
+      "type": "motor|painel|ventilacao|bomba|compressor|transformador|sensor|outro",
+      "specs": "Especificacoes tecnicas identificadas (ex: 15kW, trifasico, IE1)",
+      "condition": "critico|degradado|regular|bom",
+      "co2Impact": "alto|medio|baixo"
+    }
+  ],
   "estimatedPowerKw": 0.0,
   "estimatedConsumptionHourlyKwh": 0.0,
   "estimatedConsumptionDailyKwh": 0.0,
@@ -115,7 +125,7 @@ Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
   "aiSummary": "Resumo técnico de 3-4 frases mencionando: método de identificação usado, fator de envelhecimento aplicado, Carbono Invisível estimado e principal ação de descarbonização recomendada"
 }
 
-Forneça 2-4 sugestões de tipo de máquina. Forneça 2-3 recomendações de retrofit (o que FAZER para reduzir CO₂ e eliminar Carbono Invisível) e 2-3 recomendações de monitoramento IoT (o que INSTALAR para rastrear emissões em tempo real). Use fornecedores e custos realistas do mercado brasileiro.`;
+Forneça 2-4 sugestões de tipo de máquina. Identifique 2-5 componentes físicos visíveis ou inferíveis (motores, painéis elétricos, ventiladores, bombas, etc.) com suas especificações e estado. Forneça 2-3 recomendações de retrofit e 2-3 de monitoramento IoT. Use fornecedores e custos realistas do mercado brasileiro.`;
 
     userContent.push({ type: "text", text: prompt });
 
@@ -176,6 +186,7 @@ Forneça 2-4 sugestões de tipo de máquina. Forneça 2-3 recomendações de ret
         problemsFound: (aiData.problemsFound as string[]) ?? [],
         retrofitRecommendations: (aiData.retrofitRecommendations as object[]) ?? [],
         monitoringRecommendations: (aiData.monitoringRecommendations as object[]) ?? [],
+        detectedComponents: (aiData.detectedComponents as object[]) ?? [],
         estimatedRetrofitCostBrl: (aiData.estimatedRetrofitCostBrl as number) ?? null,
         estimatedMonthlySavingsBrl: (aiData.estimatedMonthlySavingsBrl as number) ?? null,
         estimatedAnnualSavingsBrl: (aiData.estimatedAnnualSavingsBrl as number) ?? null,
