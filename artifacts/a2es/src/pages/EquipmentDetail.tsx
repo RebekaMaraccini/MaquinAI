@@ -131,7 +131,7 @@ export default function EquipmentDetail() {
   const id = parseInt(params.id || "0");
 
   const { data: equipment, isLoading } = useGetEquipment(id, { query: { enabled: !!id } });
-  const { data: analysis } = useGetEquipmentAnalysis(id, { query: { enabled: !!id } });
+  const { data: analysis, isLoading: isLoadingAnalysis, isError: isAnalysisError } = useGetEquipmentAnalysis(id, { query: { enabled: !!id, retry: false } });
   const generateReport = useGenerateReport();
   const { data: existingReport, refetch: refetchReport } = useGetReport(id, {
     query: { enabled: !!id, retry: false },
@@ -322,6 +322,66 @@ export default function EquipmentDetail() {
               </div>
             </div>
           </Card>
+        )}
+
+        {/* ── SEM ANALISE: CTA para analisar ── */}
+        {!isLoadingAnalysis && (isAnalysisError || !analysis) && (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden border-t-4 border-t-[#007A33]">
+            <div className="px-6 py-4 bg-green-50 border-b border-green-100 flex items-center gap-3">
+              <Target className="w-5 h-5 text-[#007A33] shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
+                  Recomendacoes de Retrofit
+                </p>
+                <p className="text-xs text-gray-500">Sugestoes de modernizacao para reducao de CO₂ e custos</p>
+              </div>
+            </div>
+            <div className="px-6 py-6 text-center">
+              <div className="w-14 h-14 rounded-full bg-green-50 border-2 border-green-200 flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-7 h-7 text-[#00B140]" />
+              </div>
+              <p className="text-base font-black text-gray-800 mb-1">Nenhuma analise de IA disponivel</p>
+              <p className="text-sm text-gray-500 mb-5 max-w-xs mx-auto leading-relaxed">
+                Realize uma analise com a IA para obter recomendacoes de retrofit, estimativa de reducao de CO₂ e plano de descarbonizacao deste equipamento.
+              </p>
+              <Button
+                onClick={() => navigate("/")}
+                className="bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-6 h-10 rounded-lg gap-2"
+              >
+                <Sparkles className="w-4 h-4" /> Analisar Este Equipamento
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* ── ANALISE SEM RECOMENDACOES (edge case) ── */}
+        {!isLoadingAnalysis && analysis && recs.length === 0 && (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden border-t-4 border-t-amber-400">
+            <div className="px-6 py-4 bg-amber-50 border-b border-amber-100 flex items-center gap-3">
+              <Target className="w-5 h-5 text-amber-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-amber-700 uppercase tracking-widest leading-none mb-0.5">
+                  Recomendacoes de Retrofit
+                </p>
+                <p className="text-xs text-gray-500">Analise realizada, recomendacoes nao geradas</p>
+              </div>
+            </div>
+            <div className="px-6 py-5 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-bold text-gray-800 mb-1">Recomendacoes nao disponíveis nesta analise</p>
+                <p className="text-sm text-gray-500 mb-4">
+                  Esta analise nao gerou sugestoes de retrofit. Realize uma nova analise para obter um plano de descarbonizacao detalhado.
+                </p>
+                <Button
+                  onClick={() => navigate("/")}
+                  className="bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-5 h-9 rounded-lg gap-2 text-sm"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Nova Analise
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ── CARD 3: ACAO RECOMENDADA PARA REDUCAO DE CO2 ── */}
