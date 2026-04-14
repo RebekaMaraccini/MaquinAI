@@ -93,7 +93,7 @@ export default function Dashboard() {
   ].filter(d => d.value > 0) : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto px-4 md:px-6 py-6">
       <div>
         <h1 className="text-2xl font-bold text-[#333333]">Dashboard ESG</h1>
         <p className="text-gray-500 mt-1 text-sm">Visão geral dos indicadores de sustentabilidade e eficiência energética</p>

@@ -175,6 +175,12 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
 
 // GET job status (polled by frontend)
 router.get("/analysis/jobs/:jobId", (req, res) => {
+  // Prevent 304 "Not Modified" responses — polling must always get fresh data
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  delete req.headers["if-none-match"];
+  delete req.headers["if-modified-since"];
+
   const job = jobs.get(req.params.jobId);
   if (!job) return res.status(404).json({ error: "Job not found" });
   res.json({

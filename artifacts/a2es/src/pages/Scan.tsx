@@ -225,7 +225,7 @@ export default function Scan() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 px-4 md:px-6 py-6">
       <div>
         <h1 className="text-2xl font-bold text-[#333333]">Escanear Máquina</h1>
         <p className="text-gray-500 mt-1">Envie uma foto ou descreva o equipamento para análise com IA</p>

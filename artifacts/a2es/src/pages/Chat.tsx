@@ -139,7 +139,7 @@ export default function Chat() {
     : streamMessages;
 
   return (
-    <div className="flex h-[calc(100vh-10rem)] gap-4">
+    <div className="flex h-[calc(100vh-4.5rem)] gap-4 px-4 md:px-6 max-w-7xl mx-auto w-full">
       {/* Session list */}
       <div className="w-64 shrink-0 flex flex-col gap-2">
         <div className="flex items-center justify-between">

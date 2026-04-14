@@ -115,7 +115,7 @@ export default function EquipmentDetail() {
   const topRec = recommendations[0];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 pb-10">
+    <div className="max-w-4xl mx-auto space-y-5 pb-10 px-4 md:px-6 py-6">
       {/* Back */}
       <button onClick={() => navigate("/equipment")} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#00B140] transition-colors">
         <ArrowLeft className="w-4 h-4" /> Voltar para Acervo

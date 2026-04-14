@@ -56,9 +56,9 @@ export default function Suggestions() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6 px-4 md:px-6 py-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#333333]">Sugestoes da IA</h1>
+        <h1 className="text-2xl font-bold text-[#333333]">Sugestões da IA</h1>
         <p className="text-gray-500 mt-1">Selecione o tipo de equipamento que mais se assemelha ao analisado</p>
       </div>
 
@@ -102,7 +102,7 @@ export default function Suggestions() {
       {analysis.machineSuggestions.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-12 text-gray-400">
           <AlertTriangle className="w-10 h-10" />
-          <p className="text-sm">Nenhuma sugestao gerada. Tente com mais informacoes.</p>
+          <p className="text-sm">Nenhuma sugestão gerada. Tente com mais informações.</p>
           <Button variant="outline" onClick={() => navigate("/scan")}>Voltar para Análise</Button>
         </div>
       )}
