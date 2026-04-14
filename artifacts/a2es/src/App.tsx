@@ -14,6 +14,7 @@ import EquipmentDetail from "@/pages/EquipmentDetail";
 import Dashboard from "@/pages/Dashboard";
 import Chat from "@/pages/Chat";
 import Report from "@/pages/Report";
+import EmissionsPanel from "@/pages/EmissionsPanel";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/results/:id" component={Results} />
         <Route path="/equipment" component={EquipmentList} />
         <Route path="/equipment/:id" component={EquipmentDetail} />
+        <Route path="/emissions" component={EmissionsPanel} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/chat" component={Chat} />
         <Route path="/reports/:id" component={Report} />

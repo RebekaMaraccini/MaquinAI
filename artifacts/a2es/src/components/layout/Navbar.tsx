@@ -5,6 +5,7 @@ import { Menu, X, ChevronDown } from "lucide-react";
 const navLinks = [
   { href: "/scan", label: "Diagnóstico IA" },
   { href: "/equipment", label: "Acervo" },
+  { href: "/emissions", label: "Emissoes ao Vivo" },
   { href: "/dashboard", label: "Dashboard ESG" },
   { href: "/chat", label: "Especialista IA" },
 ];

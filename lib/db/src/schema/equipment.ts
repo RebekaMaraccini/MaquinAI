@@ -30,6 +30,7 @@ export const equipmentTable = pgTable("equipment", {
   estimatedConsumptionMonthlyKwh: real("estimated_consumption_monthly_kwh"),
   logisticsCode: text("logistics_code"),
   retrofitStatus: text("retrofit_status").default("pending"),
+  measurementSource: text("measurement_source").default("estimado"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
