@@ -241,28 +241,70 @@ router.post("/analysis/:id/confirm", async (req, res) => {
     const suggestions = existing.machineSuggestions as Array<{ title: string; description: string; confidence: string }>;
     const selected = suggestions[body.selectedSuggestionIndex];
 
+    // Extra form data optionally sent by client (not in generated Zod schema — read raw)
+    const formData = (req.body.equipmentData ?? {}) as Record<string, unknown>;
+
+    let equipmentId = existing.equipmentId;
+
+    if (!equipmentId) {
+      // Build equipment name from selected suggestion + brand/model
+      const brandPart  = (formData.brand  as string) || existing.identifiedBrand  || "";
+      const modelPart  = (formData.model  as string) || existing.identifiedModel  || "";
+      const typePart   = (formData.type   as string) || existing.identifiedType   || selected?.title || "Equipamento";
+      const nameParts  = [brandPart, modelPart].filter(Boolean);
+      const name       = nameParts.length > 0 ? nameParts.join(" ") : selected?.title || typePart;
+
+      const [newEquipment] = await db
+        .insert(equipmentTable)
+        .values({
+          name,
+          type:   typePart  || "Desconhecido",
+          brand:  brandPart || "Desconhecido",
+          model:  modelPart || "Desconhecido",
+          yearManufactured:   formData.yearManufactured  ? parseInt(formData.yearManufactured as string)  : undefined,
+          voltage:            (formData.voltage    as string) || undefined,
+          current:            (formData.current    as string) || undefined,
+          power:              (formData.power      as string) || undefined,
+          hoursPerDay:        formData.hoursPerDay  ? parseFloat(formData.hoursPerDay as string)  : undefined,
+          daysPerWeek:        formData.daysPerWeek  ? parseFloat(formData.daysPerWeek as string)  : undefined,
+          sector:             (formData.sector     as string) || undefined,
+          location:           (formData.location   as string) || undefined,
+          apparentCondition:  (formData.apparentCondition as string) || undefined,
+          noiseObserved:      formData.noiseObserved     ? Boolean(formData.noiseObserved)     : undefined,
+          heatingObserved:    formData.heatingObserved   ? Boolean(formData.heatingObserved)   : undefined,
+          vibrationObserved:  formData.vibrationObserved ? Boolean(formData.vibrationObserved) : undefined,
+          operatorNotes:      (formData.operatorNotes as string) || undefined,
+          efficiencyLevel:          existing.efficiencyLevel          ?? undefined,
+          estimatedPowerKw:         existing.estimatedPowerKw         ?? undefined,
+          estimatedCo2MonthlyKg:    existing.estimatedCo2MonthlyKg    ?? undefined,
+          estimatedConsumptionMonthlyKwh: existing.estimatedConsumptionMonthlyKwh ?? undefined,
+        })
+        .returning();
+
+      equipmentId = newEquipment.id;
+    } else {
+      await db
+        .update(equipmentTable)
+        .set({
+          efficiencyLevel:                existing.efficiencyLevel                ?? undefined,
+          estimatedPowerKw:               existing.estimatedPowerKw               ?? undefined,
+          estimatedCo2MonthlyKg:          existing.estimatedCo2MonthlyKg          ?? undefined,
+          estimatedConsumptionMonthlyKwh: existing.estimatedConsumptionMonthlyKwh ?? undefined,
+          updatedAt: new Date(),
+        })
+        .where(eq(equipmentTable.id, equipmentId));
+    }
+
     const [updated] = await db
       .update(analysisTable)
       .set({
         status: "confirmed",
         selectedSuggestionIndex: body.selectedSuggestionIndex,
         identifiedType: selected?.title || existing.identifiedType,
+        equipmentId,
       })
       .where(eq(analysisTable.id, params.id))
       .returning();
-
-    if (existing.equipmentId) {
-      await db
-        .update(equipmentTable)
-        .set({
-          efficiencyLevel: existing.efficiencyLevel ?? undefined,
-          estimatedPowerKw: existing.estimatedPowerKw ?? undefined,
-          estimatedCo2MonthlyKg: existing.estimatedCo2MonthlyKg ?? undefined,
-          estimatedConsumptionMonthlyKwh: existing.estimatedConsumptionMonthlyKwh ?? undefined,
-          updatedAt: new Date(),
-        })
-        .where(eq(equipmentTable.id, existing.equipmentId));
-    }
 
     res.json(updated);
   } catch (err) {

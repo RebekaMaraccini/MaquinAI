@@ -121,11 +121,19 @@ export default function Suggestions() {
   const handleConfirm = async () => {
     if (!analysis || selected === null) return;
     try {
-      await confirmAnalysis.mutateAsync({ id: analysis.id, data: { selectedSuggestionIndex: selected } });
-      const target = analysis.equipmentId ? `/equipment/${analysis.equipmentId}` : "/equipment";
+      const result = await confirmAnalysis.mutateAsync({
+        id: analysis.id,
+        data: {
+          selectedSuggestionIndex: selected,
+          // Pass form data so API can create the equipment entry with full details
+          equipmentData: form ?? undefined,
+        } as Parameters<typeof confirmAnalysis.mutateAsync>[0]["data"],
+      });
       localStorage.removeItem("a2es_analysis");
       localStorage.removeItem("a2es_equipment_form");
-      navigate(target);
+      // Navigate to the equipment that was just created or already existed
+      const equipmentId = (result as Record<string, unknown>).equipmentId ?? analysis.equipmentId;
+      navigate(equipmentId ? `/equipment/${equipmentId}` : "/equipment");
     } catch {
       navigate("/equipment");
     }
