@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useCreateEquipment } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle, CheckCircle2 } from "lucide-react";
 
 type TabType = "image" | "text";
+
+const PROGRESS_STEPS = [
+  "Iniciando análise...",
+  "Processando dados do equipamento...",
+  "Analisando imagem com visão computacional...",
+  "Consultando base de conhecimento industrial...",
+  "Gerando diagnóstico de eficiência...",
+  "Salvando resultado...",
+  "Concluído",
+];
 
 export default function Scan() {
   const [, navigate] = useLocation();
@@ -26,10 +36,16 @@ export default function Scan() {
   });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [progressMessages, setProgressMessages] = useState<string[]>([]);
+  const [currentProgress, setCurrentProgress] = useState<string>("");
+  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const createEquipment = useCreateEquipment();
+
+  useEffect(() => {
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, []);
 
   const compressImage = (file: File): Promise<{ base64: string; mimeType: string; preview: string }> => {
     return new Promise((resolve, reject) => {
@@ -77,9 +93,48 @@ export default function Scan() {
     }
   };
 
+  const pollJobStatus = (jobId: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      let lastProgress = "";
+
+      pollRef.current = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/analysis/jobs/${jobId}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const job = await res.json();
+
+          if (job.progress && job.progress !== lastProgress) {
+            lastProgress = job.progress;
+            setCompletedSteps(prev => {
+              if (currentProgress && !prev.includes(currentProgress)) {
+                return [...prev, currentProgress];
+              }
+              return prev;
+            });
+            setCurrentProgress(job.progress);
+          }
+
+          if (job.status === "done") {
+            clearInterval(pollRef.current!);
+            localStorage.setItem("a2es_analysis", JSON.stringify(job.data));
+            resolve();
+          } else if (job.status === "error") {
+            clearInterval(pollRef.current!);
+            reject(new Error(job.error || "Falha na análise"));
+          }
+        } catch (err) {
+          clearInterval(pollRef.current!);
+          reject(err);
+        }
+      }, 2000);
+    });
+  };
+
   const handleAnalyze = async () => {
     setError(null);
-    setProgressMessages([]);
+    setCurrentProgress("");
+    setCompletedSteps([]);
+
     if (activeTab === "image" && !imageBase64 && !textDescription) {
       setError("Envie uma imagem ou adicione uma descrição para analisar.");
       return;
@@ -143,48 +198,19 @@ export default function Scan() {
         },
       };
 
-      const response = await fetch("/api/analysis", {
+      setCurrentProgress("Iniciando análise...");
+
+      const startRes = await fetch("/api/analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok || !response.body) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!startRes.ok) throw new Error(`HTTP ${startRes.status}`);
+      const { jobId } = await startRes.json();
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          try {
-            const event = JSON.parse(line.slice(6));
-            if (event.type === "progress") {
-              setProgressMessages(prev => [...prev, event.message]);
-            } else if (event.type === "result") {
-              localStorage.setItem("a2es_analysis", JSON.stringify(event.data));
-              navigate("/suggestions");
-              return;
-            } else if (event.type === "error") {
-              throw new Error(event.message);
-            }
-          } catch (parseErr) {
-            // skip malformed events
-          }
-        }
-      }
-
-      throw new Error("Análise encerrada sem resultado.");
+      await pollJobStatus(jobId);
+      navigate("/suggestions");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Falha na análise. Verifique a conexão e tente novamente.";
       setError(msg);
@@ -192,6 +218,11 @@ export default function Scan() {
       setIsLoading(false);
     }
   };
+
+  const allDisplayedSteps = [
+    ...completedSteps,
+    ...(currentProgress && !completedSteps.includes(currentProgress) ? [currentProgress] : []),
+  ];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -332,18 +363,22 @@ export default function Scan() {
       </Card>
 
       {/* Progress */}
-      {isLoading && progressMessages.length > 0 && (
-        <div className="border border-gray-200 rounded-lg p-4 space-y-2 bg-green-50">
-          {progressMessages.map((msg, i) => (
-            <div key={i} className="flex items-center gap-2 text-sm text-[#333333]">
-              {i < progressMessages.length - 1 ? (
-                <CheckCircle2 className="w-4 h-4 text-[#00B140] shrink-0" />
-              ) : (
-                <Loader2 className="w-4 h-4 text-[#00B140] animate-spin shrink-0" />
-              )}
-              <span className={i < progressMessages.length - 1 ? "text-gray-400 line-through" : "font-medium"}>{msg}</span>
-            </div>
-          ))}
+      {isLoading && allDisplayedSteps.length > 0 && (
+        <div className="border border-green-200 rounded-lg p-4 space-y-2 bg-green-50">
+          <p className="text-xs font-semibold text-[#007A33] uppercase tracking-wide mb-3">Processando diagnóstico...</p>
+          {allDisplayedSteps.map((msg, i) => {
+            const isDone = i < allDisplayedSteps.length - 1;
+            return (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                {isDone ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#00B140] shrink-0" />
+                ) : (
+                  <Loader2 className="w-4 h-4 text-[#00B140] animate-spin shrink-0" />
+                )}
+                <span className={isDone ? "text-gray-400 line-through" : "font-medium text-[#333333]"}>{msg}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
