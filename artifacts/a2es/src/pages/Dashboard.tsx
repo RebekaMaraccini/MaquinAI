@@ -194,24 +194,29 @@ export default function Dashboard() {
           </SectionCard>
 
           {/* CO₂ historico */}
-          <SectionCard title="Historico de CO₂ (kg/mes)" icon={<Leaf className="w-4 h-4" />}>
+          <SectionCard title="Tendencia de CO₂ — Ultimos 6 Meses (kg/mes)" icon={<Leaf className="w-4 h-4" />}>
             {!esgMetrics?.length ? (
               <div className="flex flex-col items-center gap-2 py-8 text-gray-200">
                 <Leaf className="w-10 h-10" />
                 <p className="text-sm text-gray-400">Sem dados historicos</p>
               </div>
             ) : (
-              <div style={{ width: "100%", height: 220 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={esgMetrics} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip formatter={(val: number) => [`${val.toLocaleString("pt-BR")} kg`, "CO₂"]} />
-                    <Line type="monotone" dataKey="co2Kg" stroke="#00B140" strokeWidth={2.5} dot={{ r: 4, fill: "#00B140" }} name="CO₂ (kg)" />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+              <>
+                <div style={{ width: "100%", height: 220 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={esgMetrics} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                      <YAxis tick={{ fontSize: 11 }} />
+                      <Tooltip formatter={(val: number) => [`${val.toLocaleString("pt-BR")} kg`, "CO₂"]} />
+                      <Line type="monotone" dataKey="co2Kg" stroke="#00B140" strokeWidth={2.5} dot={{ r: 4, fill: "#00B140" }} name="CO₂ (kg)" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">
+                  Projecao retroativa baseada no inventario atual. O mes mais recente coincide com o total do painel de Monitoramento.
+                </p>
+              </>
             )}
           </SectionCard>
         </div>
