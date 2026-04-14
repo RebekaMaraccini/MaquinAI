@@ -86,7 +86,7 @@ function SourceBadge({ source }: { source: string }) {
   if (source === "calculado") {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700">
-        <Calculator className="w-3 h-3" /> Calculo por Consumo
+        <Calculator className="w-3 h-3" /> Medicao Manual
       </span>
     );
   }
@@ -142,9 +142,9 @@ function SourceSelector({ equipmentId, current, onChanged }: { equipmentId: numb
   }
 
   const options = [
-    { value: "estimado",  label: "Estimativa IA",         icon: <Sparkles className="w-3 h-3" /> },
-    { value: "sensor",    label: "Sensor Instalado",       icon: <Wifi className="w-3 h-3" /> },
-    { value: "calculado", label: "Calculo por Consumo",    icon: <Calculator className="w-3 h-3" /> },
+    { value: "estimado",  label: "Estimativa IA",    icon: <Sparkles className="w-3 h-3" /> },
+    { value: "sensor",    label: "Sensor Instalado", icon: <Wifi className="w-3 h-3" /> },
+    { value: "calculado", label: "Medicao Manual",   icon: <Calculator className="w-3 h-3" /> },
   ];
 
   return (
