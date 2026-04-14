@@ -3,9 +3,9 @@ import { useGetEquipment, useGetEquipmentAnalysis, useGenerateReport, useGetRepo
 import { Button } from "@/components/ui/button";
 import {
   Loader2, ArrowLeft, FileText, MessageSquare,
-  Zap, Leaf, Clock, TrendingDown, AlertTriangle,
+  Zap, Leaf, TrendingDown, AlertTriangle,
   CheckCircle, Factory, ChevronDown, ChevronUp, BarChart2,
-  DollarSign, Target, ArrowRight, Sparkles,
+  DollarSign, Target, Sparkles, Wind,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -34,8 +34,8 @@ const statusConfig: Record<EffLevel, {
   Icon: typeof AlertTriangle;
 }> = {
   inefficient: {
-    label: "Alta Ineficiencia",
-    sublabel: "Acao imediata recomendada — este equipamento representa perda financeira significativa",
+    label: "Alto Potencial de Descarbonizacao",
+    sublabel: "Esta maquina contribui significativamente para as emissoes de carbono do processo produtivo — acao imediata recomendada",
     topBorder: "border-t-red-500",
     badgeBg: "bg-red-500",
     badgeText: "text-white",
@@ -45,8 +45,8 @@ const statusConfig: Record<EffLevel, {
     Icon: AlertTriangle,
   },
   average: {
-    label: "Eficiencia Moderada",
-    sublabel: "Melhorias com bom retorno estao disponiveis para este equipamento",
+    label: "Potencial de Descarbonizacao Moderado",
+    sublabel: "Baseado em padroes industriais, este equipamento apresenta potencial relevante de reducao de emissoes",
     topBorder: "border-t-amber-400",
     badgeBg: "bg-amber-400",
     badgeText: "text-white",
@@ -56,8 +56,8 @@ const statusConfig: Record<EffLevel, {
     Icon: TrendingDown,
   },
   optimized: {
-    label: "Equipamento Eficiente",
-    sublabel: "Este equipamento esta operando dentro dos parametros ideais de eficiencia",
+    label: "Equipamento com Baixa Emissao",
+    sublabel: "Este equipamento esta operando com bom desempenho ambiental dentro dos parametros atuais",
     topBorder: "border-t-[#00B140]",
     badgeBg: "bg-[#00B140]",
     badgeText: "text-white",
@@ -75,37 +75,15 @@ const priorityConfig: Record<EffLevel, { label: string; bg: string; text: string
 };
 
 const actionPriorityConfig: Record<"high" | "medium" | "low", {
-  label: string;
-  badge: string;
-  headerBg: string;
-  headerBorder: string;
-  cardBorder: string;
+  label: string; badge: string; headerBg: string; headerBorder: string; cardBorder: string;
 }> = {
-  high: {
-    label: "Alta Prioridade",
-    badge: "bg-red-500 text-white",
-    headerBg: "bg-red-50",
-    headerBorder: "border-red-100",
-    cardBorder: "border-t-red-500",
-  },
-  medium: {
-    label: "Media Prioridade",
-    badge: "bg-amber-400 text-white",
-    headerBg: "bg-amber-50",
-    headerBorder: "border-amber-100",
-    cardBorder: "border-t-amber-400",
-  },
-  low: {
-    label: "Baixa Prioridade",
-    badge: "bg-[#00B140] text-white",
-    headerBg: "bg-green-50",
-    headerBorder: "border-green-100",
-    cardBorder: "border-t-[#00B140]",
-  },
+  high:   { label: "Alta Prioridade",  badge: "bg-red-500 text-white",    headerBg: "bg-red-50",   headerBorder: "border-red-100",   cardBorder: "border-t-red-500"   },
+  medium: { label: "Media Prioridade", badge: "bg-amber-400 text-white",  headerBg: "bg-amber-50", headerBorder: "border-amber-100", cardBorder: "border-t-amber-400" },
+  low:    { label: "Baixa Prioridade", badge: "bg-[#00B140] text-white",  headerBg: "bg-green-50", headerBorder: "border-green-100", cardBorder: "border-t-[#00B140]" },
 };
 
 const recPriorityConfig = {
-  high:   { label: "Alta prioridade",  color: "text-red-600 bg-red-50 border border-red-200"     },
+  high:   { label: "Alta prioridade",  color: "text-red-600 bg-red-50 border border-red-200"      },
   medium: { label: "Media prioridade", color: "text-amber-600 bg-amber-50 border border-amber-200" },
   low:    { label: "Baixa prioridade", color: "text-gray-500 bg-gray-50 border border-gray-200"   },
 };
@@ -126,10 +104,10 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
   );
 }
 
-function CardHeader({ label, icon: Icon }: { label: string; icon?: React.ElementType }) {
+function SectionLabel({ icon: Icon, label, color = "text-gray-400" }: { icon: React.ElementType; label: string; color?: string }) {
   return (
     <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-      {Icon && <Icon className="w-4 h-4 text-gray-400" />}
+      <Icon className={`w-4 h-4 ${color}`} />
       <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{label}</p>
     </div>
   );
@@ -155,13 +133,8 @@ export default function EquipmentDetail() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#00B140]" />
-      </div>
-    );
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-[#00B140]" /></div>;
   }
-
   if (!equipment) {
     return (
       <div className="text-center py-20 text-gray-400">
@@ -172,28 +145,29 @@ export default function EquipmentDetail() {
   }
 
   const level    = (equipment.efficiencyLevel || "average") as EffLevel;
-  const status   = statusConfig[level]  ?? statusConfig.average;
+  const status   = statusConfig[level] ?? statusConfig.average;
   const priority = priorityConfig[level] ?? priorityConfig.average;
   const { Icon } = status;
 
-  const monthlyKwh   = equipment.estimatedConsumptionMonthlyKwh ?? 0;
-  const energyCost   = monthlyKwh * ENERGY_COST;
-  const co2Monthly   = equipment.estimatedCo2MonthlyKg ?? 0;
-  const reductionPct = analysis?.estimatedConsumptionReductionPct ?? 0;
+  const monthlyKwh    = equipment.estimatedConsumptionMonthlyKwh ?? 0;
+  const energyCost    = monthlyKwh * ENERGY_COST;
+  const co2Monthly    = equipment.estimatedCo2MonthlyKg ?? 0;
+  const reductionPct  = analysis?.estimatedConsumptionReductionPct ?? 0;
 
   const monthlySavings = analysis?.estimatedMonthlySavingsBrl ?? (energyCost * reductionPct / 100);
   const annualSavings  = analysis?.estimatedAnnualSavingsBrl  ?? (monthlySavings * 12);
   const roiMonths      = analysis?.estimatedRoiMonths
     ?? (monthlySavings > 0 && analysis?.estimatedRetrofitCostBrl
       ? analysis.estimatedRetrofitCostBrl / monthlySavings : null);
-  const co2Saving = analysis?.estimatedCo2ReductionKgMonth ?? (co2Monthly * reductionPct / 100);
+
+  const co2Saving      = analysis?.estimatedCo2ReductionKgMonth ?? (co2Monthly * reductionPct / 100);
+  const co2AnnualTons  = co2Saving > 0 ? co2Saving * 12 / 1000 : 0;
 
   const recs      = (analysis?.retrofitRecommendations ?? []) as RetrofitRec[];
   const topRec    = recs[0];
   const otherRecs = recs.slice(1);
   const problems  = (analysis?.problemsFound ?? []) as string[];
-
-  const ap = topRec ? (actionPriorityConfig[topRec.priority] ?? actionPriorityConfig.medium) : null;
+  const ap        = topRec ? (actionPriorityConfig[topRec.priority] ?? actionPriorityConfig.medium) : null;
 
   const techRows = [
     ["Tipo",                    equipment.type],
@@ -258,68 +232,92 @@ export default function EquipmentDetail() {
           </div>
         </Card>
 
-        {/* ── CARD 2: IMPACTO FINANCEIRO ── */}
-        {(monthlySavings > 0 || energyCost > 0) && (
-          <Card className={`border-t-4 ${status.topBorder}`}>
-            <CardHeader label="Impacto Financeiro" icon={DollarSign} />
-            <div className="px-6 py-5 space-y-5">
-              {monthlySavings > 0 && (
+        {/* ── CARD 2: IMPACTO DE CARBONO (destaque principal) ── */}
+        {co2Monthly > 0 && (
+          <Card className="border-t-4 border-t-[#00B140] shadow-md">
+            {/* Cabecalho verde */}
+            <div className="px-6 py-4 bg-[#00B140] border-b border-green-700">
+              <div className="flex items-center gap-2">
+                <Leaf className="w-5 h-5 text-white" />
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">
-                    Perda estimada por mes
+                  <p className="text-xs font-bold text-green-100 uppercase tracking-widest leading-none mb-0.5">
+                    Impacto de Carbono
                   </p>
-                  <p className={`text-4xl md:text-5xl font-black ${status.accentText} leading-none`}>
-                    {brl(monthlySavings)}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    em energia que poderia ser economizada com modernizacao
-                  </p>
+                  <p className="text-xs text-green-200">Emissoes atuais e potencial de descarbonizacao</p>
                 </div>
-              )}
+              </div>
+            </div>
+
+            <div className="px-6 pt-5 pb-4">
+              {/* Emissao atual em destaque */}
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">
+                Emissao atual estimada
+              </p>
+              <p className="text-4xl md:text-5xl font-black text-gray-900 leading-none mb-1">
+                {fmt(co2Monthly, 0)} <span className="text-2xl font-bold text-gray-500">kg CO₂/mes</span>
+              </p>
+              <p className="text-xs text-gray-400 mb-5">
+                gerados por esta maquina mensalmente no processo produtivo
+              </p>
+
+              {/* Grid: reducao possivel | reducao anual | IA summary */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {annualSavings > 0 && (
-                  <div className={`rounded-xl ${status.lightBg} border ${status.lightBorder} px-4 py-3`}>
+                {co2Saving > 0 && (
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Perda estimada por ano
+                      Potencial de reducao mensal
                     </p>
-                    <p className={`text-xl font-black ${status.accentText}`}>{brl(annualSavings)}</p>
+                    <p className="text-xl font-black text-[#007A33]">
+                      -{fmt(co2Saving, 0)} <span className="text-sm font-medium">kg CO₂</span>
+                    </p>
                   </div>
                 )}
-                {energyCost > 0 && (
-                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                {co2AnnualTons > 0 && (
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Custo energetico atual
+                      Reducao anual estimada
                     </p>
-                    <p className="text-xl font-black text-gray-700">{brl(energyCost)}<span className="text-sm font-medium text-gray-400">/mes</span></p>
+                    <p className="text-xl font-black text-[#007A33]">
+                      {fmt(co2AnnualTons, 1)} <span className="text-sm font-medium">ton CO₂/ano</span>
+                    </p>
                   </div>
                 )}
-                {roiMonths && (
-                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                {reductionPct > 0 && (
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                      Retorno do investimento
+                      Reducao percentual possivel
                     </p>
-                    <p className="text-xl font-black text-gray-700">{fmt(roiMonths, 0)} <span className="text-sm font-medium text-gray-400">meses payback</span></p>
+                    <p className="text-xl font-black text-[#007A33]">
+                      {fmt(reductionPct, 0)}% <span className="text-sm font-medium">das emissoes</span>
+                    </p>
                   </div>
                 )}
+              </div>
+
+              {/* Contexto de impacto */}
+              <div className="mt-4 flex items-start gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <Sparkles className="w-3.5 h-3.5 text-[#00B140] mt-0.5 shrink-0" />
+                <p className="text-xs text-[#007A33] leading-relaxed">
+                  Baseado em padroes industriais, esta maquina apresenta alto potencial de descarbonizacao.
+                  A modernizacao pode eliminar <strong>{fmt(co2Saving, 0)} kg de CO₂</strong> por mes do processo produtivo.
+                </p>
               </div>
             </div>
           </Card>
         )}
 
-        {/* ── CARD 3: ACAO RECOMENDADA (posicao de destaque) ── */}
+        {/* ── CARD 3: ACAO RECOMENDADA PARA REDUCAO DE CO2 ── */}
         {topRec && ap && (
-          <Card className={`border-t-4 ${ap.cardBorder} shadow-md`}>
-
-            {/* Cabecalho da acao */}
-            <div className={`px-6 py-4 ${ap.headerBg} border-b ${ap.headerBorder}`}>
+          <Card className="border-t-4 border-t-[#007A33] shadow-md">
+            <div className="px-6 py-4 bg-green-50 border-b border-green-100">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2">
                   <Target className="w-5 h-5 text-[#007A33]" />
                   <div>
                     <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
-                      Acao Recomendada
+                      Acao Recomendada para Reducao de CO₂
                     </p>
-                    <p className="text-xs text-gray-500">O que fazer agora com este equipamento</p>
+                    <p className="text-xs text-gray-500">O que fazer para descarbonizar este equipamento</p>
                   </div>
                 </div>
                 <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${ap.badge}`}>
@@ -328,7 +326,6 @@ export default function EquipmentDetail() {
               </div>
             </div>
 
-            {/* Acao principal */}
             <div className="px-6 pt-5 pb-4">
               <p className="text-xs text-gray-400 uppercase tracking-widest font-semibold mb-2">
                 {topRec.category}
@@ -340,7 +337,6 @@ export default function EquipmentDetail() {
                 {topRec.description}
               </p>
 
-              {/* Frase de inteligencia */}
               <div className="flex items-center gap-1.5 mb-5">
                 <Sparkles className="w-3.5 h-3.5 text-[#00B140]" />
                 <p className="text-xs text-[#007A33] font-medium">
@@ -348,41 +344,63 @@ export default function EquipmentDetail() {
                 </p>
               </div>
 
-              {/* Metricas de apoio — resultados esperados */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {reductionPct > 0 && (
-                  <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
-                    <p className="text-2xl font-black text-[#00B140]">{fmt(reductionPct, 0)}%</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">reducao no consumo</p>
-                  </div>
-                )}
-                {monthlySavings > 0 && (
-                  <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
-                    <p className="text-lg font-black text-[#00B140] leading-tight">{brl(monthlySavings)}</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">economia por mes</p>
-                  </div>
-                )}
-                {roiMonths && (
-                  <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
-                    <p className="text-2xl font-black text-gray-800">{fmt(roiMonths, 0)} m</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">retorno do investimento</p>
-                  </div>
-                )}
-                {topRec.estimatedCostBrl && (
-                  <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
-                    <p className="text-lg font-black text-gray-700 leading-tight">{brl(topRec.estimatedCostBrl)}</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">custo estimado</p>
-                  </div>
-                )}
+              {/* Metricas — CO2 em destaque, financeiro secundario */}
+              <div className="space-y-3">
+                {/* Linha 1: metricas de CO2 (destaque principal) */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {co2Saving > 0 && (
+                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
+                      <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
+                      <p className="text-xs text-[#007A33] font-semibold">kg CO₂/mes</p>
+                      <p className="text-xs text-gray-400 mt-0.5">reducao de emissoes</p>
+                    </div>
+                  )}
+                  {co2AnnualTons > 0 && (
+                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
+                      <p className="text-2xl font-black text-[#00B140]">{fmt(co2AnnualTons, 1)}</p>
+                      <p className="text-xs text-[#007A33] font-semibold">ton CO₂/ano</p>
+                      <p className="text-xs text-gray-400 mt-0.5">impacto anual</p>
+                    </div>
+                  )}
+                  {reductionPct > 0 && (
+                    <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
+                      <p className="text-2xl font-black text-[#00B140]">{fmt(reductionPct, 0)}%</p>
+                      <p className="text-xs text-[#007A33] font-semibold">das emissoes</p>
+                      <p className="text-xs text-gray-400 mt-0.5">descarbonizacao</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Linha 2: metricas financeiras (menor destaque) */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {monthlySavings > 0 && (
+                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
+                      <p className="text-lg font-black text-gray-700 leading-tight">{brl(monthlySavings)}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">economia/mes</p>
+                    </div>
+                  )}
+                  {roiMonths && (
+                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
+                      <p className="text-lg font-black text-gray-700">{fmt(roiMonths, 0)} m</p>
+                      <p className="text-xs text-gray-500 mt-0.5">payback</p>
+                    </div>
+                  )}
+                  {topRec.estimatedCostBrl && (
+                    <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
+                      <p className="text-lg font-black text-gray-700 leading-tight">{brl(topRec.estimatedCostBrl)}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">investimento</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Outras acoes (prioridade menor) */}
+            {/* Acoes adicionais */}
             {otherRecs.length > 0 && (
               <div className="border-t border-gray-100">
                 <div className="px-6 py-3 bg-gray-50">
                   <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                    Acoes adicionais recomendadas
+                    Acoes adicionais de descarbonizacao
                   </p>
                 </div>
                 <div className="divide-y divide-gray-50">
@@ -413,49 +431,70 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── CARD 4: ENERGIA E CO2 (menor destaque, dados tecnicos de suporte) ── */}
-        <Card>
-          <CardHeader label="Energia e Emissoes de CO2" icon={Zap} />
-          <div className="px-6 py-5">
-            <div className="grid grid-cols-3 gap-4">
-              <div className="text-center">
-                <div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-2">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                </div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Consumo Mensal</p>
-                <p className="text-lg font-black text-gray-900">
-                  {monthlyKwh > 0 ? fmt(monthlyKwh) : "—"}
-                </p>
-                <p className="text-xs text-gray-400">{monthlyKwh > 0 ? "kWh/mes" : ""}</p>
-              </div>
-              <div className="text-center">
-                <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-2">
-                  <Leaf className="w-4 h-4 text-[#00B140]" />
-                </div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">CO2 Mensal</p>
-                <p className="text-lg font-black text-gray-900">
-                  {co2Monthly > 0 ? fmt(co2Monthly, 0) : "—"}
-                </p>
-                <p className="text-xs text-gray-400">{co2Monthly > 0 ? "kg/mes" : ""}</p>
-                {co2Saving > 0 && (
-                  <p className="text-xs text-[#00B140] font-semibold mt-0.5">-{fmt(co2Saving, 0)} kg possivel</p>
+        {/* ── CARD 4: IMPACTO FINANCEIRO (secundario) ── */}
+        {(monthlySavings > 0 || energyCost > 0) && (
+          <Card>
+            <SectionLabel icon={DollarSign} label="Impacto Financeiro da Descarbonizacao" />
+            <div className="px-6 py-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {monthlySavings > 0 && (
+                  <div className={`rounded-xl ${status.lightBg} border ${status.lightBorder} px-4 py-3`}>
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Economia mensal estimada
+                    </p>
+                    <p className={`text-xl font-black ${status.accentText}`}>{brl(monthlySavings)}</p>
+                  </div>
+                )}
+                {annualSavings > 0 && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Economia anual estimada
+                    </p>
+                    <p className="text-xl font-black text-gray-700">{brl(annualSavings)}</p>
+                  </div>
+                )}
+                {roiMonths && (
+                  <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+                      Retorno do investimento
+                    </p>
+                    <p className="text-xl font-black text-gray-700">
+                      {fmt(roiMonths, 0)} <span className="text-sm font-medium text-gray-400">meses payback</span>
+                    </p>
+                  </div>
                 )}
               </div>
-              <div className="text-center">
-                <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-2">
+            </div>
+          </Card>
+        )}
+
+        {/* ── CARD 5: DADOS DE CONSUMO ── */}
+        <Card>
+          <SectionLabel icon={Zap} label="Dados de Consumo Energetico" />
+          <div className="px-6 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+                  <Zap className="w-4 h-4 text-amber-500" />
+                </div>
+                <div>
+                  <p className="text-sm font-black text-gray-900">{monthlyKwh > 0 ? fmt(monthlyKwh) : "—"} <span className="text-xs font-medium text-gray-400">kWh/mes</span></p>
+                  <p className="text-xs text-gray-400">consumo atual</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
                   <TrendingDown className="w-4 h-4 text-blue-500" />
                 </div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Reducao Possivel</p>
-                <p className="text-lg font-black text-gray-900">
-                  {reductionPct > 0 ? `${fmt(reductionPct, 0)}%` : "—"}
-                </p>
-                <p className="text-xs text-gray-400">{reductionPct > 0 ? "no consumo" : ""}</p>
+                <div>
+                  <p className="text-sm font-black text-gray-900">{reductionPct > 0 ? `${fmt(reductionPct, 0)}%` : "—"}</p>
+                  <p className="text-xs text-gray-400">reducao energetica possivel</p>
+                </div>
               </div>
             </div>
 
-            {/* Diagnostico da IA */}
             {analysis?.aiSummary && (
-              <div className="mt-5 pt-5 border-t border-gray-100">
+              <div className="mt-4 pt-4 border-t border-gray-100">
                 <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnostico da IA</p>
                 <p className="text-sm text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
               </div>
@@ -463,19 +502,19 @@ export default function EquipmentDetail() {
           </div>
         </Card>
 
-        {/* ── CARD 5: PROBLEMAS E ALERTAS ── */}
+        {/* ── CARD 6: PROBLEMAS E ALERTAS ── */}
         {(problems.length > 0 || level === "inefficient") && (
           <Card>
-            <CardHeader label="Problemas e Alertas" icon={AlertTriangle} />
-            <div className="px-6 py-5 space-y-3">
+            <SectionLabel icon={AlertTriangle} label="Problemas e Alertas" />
+            <div className="px-6 py-4 space-y-3">
               {level === "inefficient" && (
                 <div className="flex items-start gap-3 rounded-lg bg-amber-50 border border-amber-200 p-4">
                   <BarChart2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-bold text-amber-800">Destaque no Parque Industrial</p>
+                    <p className="text-sm font-bold text-amber-800">Alto impacto de carbono no parque industrial</p>
                     <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
-                      Este equipamento esta entre os de maior consumo e maior potencial de economia da instalacao.
-                      Priorize o retrofit para impacto imediato no custo operacional.
+                      Este equipamento esta entre os de maior emissao de CO₂ e maior potencial de descarbonizacao da instalacao.
+                      Priorize o retrofit para reducao imediata das emissoes e do custo operacional.
                     </p>
                   </div>
                 </div>
@@ -494,7 +533,7 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── Dados Tecnicos (colapsavel, menor destaque) ── */}
+        {/* ── Dados Tecnicos (colapsavel) ── */}
         <Card>
           <button
             onClick={() => setShowTech(!showTech)}
