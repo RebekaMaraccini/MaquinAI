@@ -34,7 +34,7 @@ async function runAnalysis(jobId: string, body: ReturnType<typeof AnalyzeEquipme
     const equipmentInfo = body.equipmentData ? JSON.stringify(body.equipmentData, null, 2) : "";
     const textDesc = body.textDescription || "";
 
-    const systemPrompt = `Você é um engenheiro especialista em eficiência energética industrial e Indústria 4.0 com 20 anos de experiência. Sua função é analisar máquinas e equipamentos industriais e fornecer diagnósticos energéticos precisos. Responda SEMPRE em JSON válido.`;
+    const systemPrompt = `Você é um engenheiro especialista em eficiência energética industrial, Indústria 4.0 e IoT industrial com 20 anos de experiência. Sua função é analisar máquinas e equipamentos industriais e fornecer: (1) diagnósticos energéticos precisos com recomendações de retrofit para redução de CO₂, e (2) recomendações de sensores e dispositivos IoT para monitoramento em tempo real das emissões e consumo. Responda SEMPRE em JSON válido.`;
 
     const userContent: Array<{type: string; text?: string; image_url?: {url: string; detail: string}}> = [];
 
@@ -65,11 +65,23 @@ Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
   "problemsFound": ["problema 1", "problema 2"],
   "retrofitRecommendations": [
     {
-      "category": "Categoria (ex: Automação, Sensoreamento, Troca de Componente)",
-      "item": "Item específico (ex: Inversor de Frequência)",
-      "description": "Como aplicar e benefícios esperados",
+      "category": "Categoria (ex: Automação, Troca de Componente, Isolamento)",
+      "item": "Item específico (ex: Inversor de Frequência VFD)",
+      "description": "Como instalar e qual a redução esperada de CO₂",
       "priority": "high|medium|low",
       "estimatedCostBrl": 5000.0
+    }
+  ],
+  "monitoringRecommendations": [
+    {
+      "category": "Categoria do sensor (ex: Medição de Energia, Temperatura, Vibração, Qualidade de Energia)",
+      "item": "Nome do dispositivo IoT (ex: Medidor de Energia IoT Trifásico)",
+      "description": "O que o sensor mede, como instalar nesta máquina e como os dados ajudam a monitorar CO₂ em tempo real",
+      "specificDevices": "Exemplos reais de produtos disponíveis no Brasil (ex: Schneider PowerTag E, WEG SCC-06, Carlo Gavazzi EM340)",
+      "metricsTracked": ["kWh consumido", "kW instantâneo", "CO₂ estimado em tempo real", "fator de potência"],
+      "integrations": "SCADA, MQTT, Modbus, plataforma nuvem (ex: EcoStruxure, WEG Motion Fleet)",
+      "priority": "high|medium|low",
+      "estimatedCostBrl": 1200.0
     }
   ],
   "estimatedRetrofitCostBrl": 0.0,
@@ -78,10 +90,10 @@ Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
   "estimatedRoiMonths": 0.0,
   "estimatedConsumptionReductionPct": 0.0,
   "estimatedCo2ReductionKgMonth": 0.0,
-  "aiSummary": "Resumo técnico em 3-4 frases sobre o estado e potencial de melhoria"
+  "aiSummary": "Resumo técnico em 3-4 frases sobre o estado, potencial de descarbonização e o que monitorar"
 }
 
-Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em dados reais de equipamentos industriais brasileiros. Use custos em BRL realistas.`;
+Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Forneça 2-3 recomendações de retrofit (o que FAZER para reduzir CO₂) e 2-3 recomendações de monitoramento (o que INSTALAR para acompanhar CO₂ e energia em tempo real). Baseie-se em dados reais de equipamentos industriais brasileiros. Use custos em BRL realistas.`;
 
     userContent.push({ type: "text", text: prompt });
 
@@ -141,6 +153,7 @@ Forneça 2-4 sugestões de tipo de máquina no machineSuggestions. Baseie-se em 
         efficiencyLevel: (aiData.efficiencyLevel as string) ?? null,
         problemsFound: (aiData.problemsFound as string[]) ?? [],
         retrofitRecommendations: (aiData.retrofitRecommendations as object[]) ?? [],
+        monitoringRecommendations: (aiData.monitoringRecommendations as object[]) ?? [],
         estimatedRetrofitCostBrl: (aiData.estimatedRetrofitCostBrl as number) ?? null,
         estimatedMonthlySavingsBrl: (aiData.estimatedMonthlySavingsBrl as number) ?? null,
         estimatedAnnualSavingsBrl: (aiData.estimatedAnnualSavingsBrl as number) ?? null,

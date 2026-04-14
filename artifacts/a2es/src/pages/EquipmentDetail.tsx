@@ -5,7 +5,7 @@ import {
   Loader2, ArrowLeft, FileText, MessageSquare,
   Zap, Leaf, TrendingDown, AlertTriangle,
   CheckCircle, Factory, ChevronDown, ChevronUp, BarChart2,
-  DollarSign, Target, Sparkles, Hash,
+  DollarSign, Target, Sparkles, Hash, Wifi, Radio,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -96,6 +96,17 @@ interface RetrofitRec {
   estimatedCostBrl?: number;
 }
 
+interface MonitoringRec {
+  category: string;
+  item: string;
+  description: string;
+  specificDevices?: string;
+  metricsTracked?: string[];
+  integrations?: string;
+  priority: "high" | "medium" | "low";
+  estimatedCostBrl?: number;
+}
+
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden ${className}`}>
@@ -164,6 +175,7 @@ export default function EquipmentDetail() {
   const co2AnnualTons  = co2Saving > 0 ? co2Saving * 12 / 1000 : 0;
 
   const recs      = (analysis?.retrofitRecommendations ?? []) as RetrofitRec[];
+  const monitoring = ((analysis as unknown as {monitoringRecommendations?: MonitoringRec[]})?.monitoringRecommendations ?? []) as MonitoringRec[];
   const topRec    = recs[0];
   const otherRecs = recs.slice(1);
   const problems  = (analysis?.problemsFound ?? []) as string[];
@@ -437,7 +449,63 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── CARD 4: IMPACTO FINANCEIRO (secundario) ── */}
+        {/* ── CARD 4: MONITORAMENTO EM TEMPO REAL ── */}
+        {monitoring.length > 0 && (
+          <div className="bg-white rounded-xl border border-blue-100 shadow-sm overflow-hidden border-t-4 border-t-blue-500">
+            <div className="px-6 py-4 bg-blue-50 border-b border-blue-100 flex items-center gap-3">
+              <Wifi className="w-5 h-5 text-blue-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-blue-700 uppercase tracking-widest leading-none mb-0.5">
+                  Monitoramento IoT em Tempo Real
+                </p>
+                <p className="text-xs text-blue-500">Sensores e dispositivos para rastrear CO₂ e energia continuamente</p>
+              </div>
+            </div>
+            <div className="divide-y divide-gray-50">
+              {monitoring.map((rec, i) => (
+                <div key={i} className="px-6 py-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                      <Radio className="w-4 h-4 text-blue-500" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-blue-500 uppercase tracking-wide font-semibold mb-1">{rec.category}</p>
+                      <h4 className="font-bold text-gray-900 text-sm mb-1">{rec.item}</h4>
+                      <p className="text-xs text-gray-500 leading-relaxed mb-2">{rec.description}</p>
+                      {rec.specificDevices && (
+                        <p className="text-xs text-gray-400 mb-1.5">
+                          <span className="font-medium text-gray-500">Dispositivos: </span>{rec.specificDevices}
+                        </p>
+                      )}
+                      {rec.metricsTracked && rec.metricsTracked.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {rec.metricsTracked.map((m, j) => (
+                            <span key={j} className="text-xs bg-blue-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{m}</span>
+                          ))}
+                        </div>
+                      )}
+                      {rec.integrations && (
+                        <p className="text-xs text-gray-400 mb-1.5">
+                          <span className="font-medium text-gray-500">Integracao: </span>{rec.integrations}
+                        </p>
+                      )}
+                      {rec.estimatedCostBrl && (
+                        <p className="text-xs text-gray-400">
+                          Custo estimado:{" "}
+                          <span className="font-semibold text-gray-600">
+                            R$ {rec.estimatedCostBrl.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── CARD 5: IMPACTO FINANCEIRO (secundario) ── */}
         {(monthlySavings > 0 || energyCost > 0) && (
           <Card>
             <SectionLabel icon={DollarSign} label="Impacto Financeiro da Descarbonizacao" />

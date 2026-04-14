@@ -20,6 +20,7 @@ export const analysisTable = pgTable("analysis", {
   efficiencyLevel: text("efficiency_level"),
   problemsFound: jsonb("problems_found").notNull().default([]),
   retrofitRecommendations: jsonb("retrofit_recommendations").notNull().default([]),
+  monitoringRecommendations: jsonb("monitoring_recommendations").notNull().default([]),
   estimatedRetrofitCostBrl: real("estimated_retrofit_cost_brl"),
   estimatedMonthlySavingsBrl: real("estimated_monthly_savings_brl"),
   estimatedAnnualSavingsBrl: real("estimated_annual_savings_brl"),
