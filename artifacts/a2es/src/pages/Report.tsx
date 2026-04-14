@@ -1,8 +1,8 @@
 import { useParams, useLocation } from "wouter";
 import { useGetReport, useGenerateReport, useGetEquipment } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, FileText, Printer, ArrowLeft, Building2, Leaf, Wrench, TrendingDown, DollarSign } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2, FileText, Printer, ArrowLeft, Building2, Leaf, Wrench, TrendingDown, DollarSign, Cpu, FlaskConical, ListChecks } from "lucide-react";
 
 function ReportSection({ icon, title, content, className }: {
   icon: React.ReactNode; title: string; content?: string | null; className?: string
@@ -142,12 +142,74 @@ export default function Report() {
             </div>
           )}
 
-          {/* Report Sections */}
+          {/* ── SECOES NOVAS: Diagnostico, CO2 e Plano de Retrofit ── */}
+
+          {/* Diagnostico da Maquina */}
+          {(report as typeof report & { machineDiagnosis?: string }).machineDiagnosis && (
+            <Card className="border-t-4 border-t-[#005B2A]">
+              <div className="px-6 py-4 bg-[#005B2A] rounded-t-[calc(0.5rem-1px)]">
+                <div className="flex items-center gap-2">
+                  <Cpu className="w-5 h-5 text-green-300" />
+                  <div>
+                    <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">Laudo Tecnico</p>
+                    <p className="text-sm font-bold text-white">Diagnostico da Maquina</p>
+                  </div>
+                </div>
+              </div>
+              <CardContent className="pt-5">
+                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                  {(report as typeof report & { machineDiagnosis?: string }).machineDiagnosis}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Metodologia CO2 com fontes oficiais */}
+          {(report as typeof report & { co2Methodology?: string }).co2Methodology && (
+            <Card className="border-t-4 border-t-[#00B140]">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center gap-2 mb-2">
+                  <FlaskConical className="w-5 h-5 text-[#00B140]" />
+                  <p className="text-sm font-bold text-gray-800">Estimativa de Reducao de CO₂</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">Fator de Emissao SIN/MCTI</span>
+                  <span className="text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-full">Normas INMETRO</span>
+                  <span className="text-xs font-bold bg-green-50 text-[#007A33] border border-green-200 px-2 py-0.5 rounded-full">Inventario Nacional MCTI</span>
+                </div>
+              </div>
+              <CardContent className="pt-5">
+                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                  {(report as typeof report & { co2Methodology?: string }).co2Methodology}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Plano de Retrofit por Fases */}
+          {(report as typeof report & { retrofitPlan?: string }).retrofitPlan && (
+            <Card className="border-t-4 border-t-[#007A33]">
+              <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+                <ListChecks className="w-5 h-5 text-[#007A33]" />
+                <div>
+                  <p className="text-sm font-bold text-gray-800">Plano de Retrofit por Fases</p>
+                  <p className="text-xs text-gray-400">Cronograma estruturado para acesso a credito BNDES</p>
+                </div>
+              </div>
+              <CardContent className="pt-5">
+                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                  {(report as typeof report & { retrofitPlan?: string }).retrofitPlan}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Report Sections — demais secoes tecnicas */}
           <Card>
             <CardContent className="pt-6 space-y-8 divide-y divide-gray-100">
               <ReportSection
                 icon={<Building2 className="w-4 h-4 text-[#007A33]" />}
-                title="1. Situação Atual do Equipamento"
+                title="1. Situacao Atual do Equipamento"
                 content={report.currentSituation}
               />
               <div className="pt-6">
@@ -167,7 +229,7 @@ export default function Report() {
               <div className="pt-6">
                 <ReportSection
                   icon={<Wrench className="w-4 h-4 text-[#00B140]" />}
-                  title="4. Soluções de Retrofit Recomendadas"
+                  title="4. Solucoes de Retrofit Recomendadas"
                   content={report.retrofitSolutions}
                 />
               </div>
@@ -184,7 +246,7 @@ export default function Report() {
                 <div className="pt-6">
                   <ReportSection
                     icon={<FileText className="w-4 h-4 text-[#007A33]" />}
-                    title="6. Justificativa Técnica e Econômica"
+                    title="6. Justificativa Tecnica e Economica"
                     content={report.technicalJustification}
                   />
                 </div>
@@ -193,7 +255,7 @@ export default function Report() {
                 <div className="pt-6">
                   <ReportSection
                     icon={<Building2 className="w-4 h-4 text-blue-600" />}
-                    title="7. Adequacao para Financiamento (BNDES e Outros)"
+                    title="7. Adequacao para Financiamento BNDES"
                     content={report.financingReadiness}
                   />
                 </div>

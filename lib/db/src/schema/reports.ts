@@ -16,6 +16,9 @@ export const reportsTable = pgTable("reports", {
   sustainableImpact: text("sustainable_impact"),
   technicalJustification: text("technical_justification"),
   financingReadiness: text("financing_readiness"),
+  machineDiagnosis: text("machine_diagnosis"),
+  co2Methodology: text("co2_methodology"),
+  retrofitPlan: text("retrofit_plan"),
   generatedAt: timestamp("generated_at").defaultNow().notNull(),
 });
 
