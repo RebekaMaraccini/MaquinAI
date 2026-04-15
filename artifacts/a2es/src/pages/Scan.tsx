@@ -31,6 +31,7 @@ export default function Scan() {
   const [equipmentData, setEquipmentData] = useState({
     type: "", brand: "", model: "", yearManufactured: "", voltage: "", current: "",
     power: "", color: "", size: "", hoursPerDay: "", daysPerWeek: "",
+    maxConsumptionKwh: "",
     sector: "", location: "", apparentCondition: "", operatorNotes: "",
     noiseObserved: false, heatingObserved: false, vibrationObserved: false,
   });
@@ -189,6 +190,7 @@ export default function Scan() {
           power: equipmentData.power || undefined,
           hoursPerDay: equipmentData.hoursPerDay ? parseFloat(equipmentData.hoursPerDay) : undefined,
           daysPerWeek: equipmentData.daysPerWeek ? parseFloat(equipmentData.daysPerWeek) : undefined,
+          maxConsumptionKwh: equipmentData.maxConsumptionKwh ? parseFloat(equipmentData.maxConsumptionKwh) : undefined,
           sector: equipmentData.sector || undefined,
           apparentCondition: equipmentData.apparentCondition || undefined,
           noiseObserved: equipmentData.noiseObserved,
@@ -319,6 +321,7 @@ export default function Scan() {
               { key: "size", label: "Tamanho/Porte", placeholder: "Ex: Grande" },
               { key: "hoursPerDay", label: "Horas de Uso/Dia", placeholder: "Ex: 16" },
               { key: "daysPerWeek", label: "Dias de Uso/Semana", placeholder: "Ex: 5" },
+              { key: "maxConsumptionKwh", label: "Consumo Máximo Total (kWh)", placeholder: "Ex: 12500" },
               { key: "sector", label: "Setor", placeholder: "Ex: Produção" },
               { key: "location", label: "Localização", placeholder: "Ex: Galpão A" },
               { key: "apparentCondition", label: "Condição Aparente", placeholder: "Ex: Regular, sinais de desgaste" },

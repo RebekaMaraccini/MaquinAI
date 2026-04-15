@@ -127,7 +127,7 @@ function SectionLabel({ icon: Icon, label, color = "text-gray-400" }: { icon: Re
 export default function EquipmentDetail() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
-  const [showTech, setShowTech] = useState(false);
+  const [showTech, setShowTech] = useState(true);
   const id = parseInt(params.id || "0");
 
   const { data: equipment, isLoading } = useGetEquipment(id, { query: { enabled: !!id } });
@@ -588,80 +588,122 @@ export default function EquipmentDetail() {
           </Card>
         )}
 
-        {/* ── 4. METODOLOGIA DA IA (4 etapas) ── */}
+        {/* ── 4. DIAGNÓSTICO FINAL IA ── */}
         {analysis && (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#00B140]" />
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Como a IA chegou a este diagnóstico</p>
-            </div>
-            <div className="divide-y divide-gray-50">
-
-              {/* Etapa 1: Visao Computacional e OCR */}
-              <div className="flex items-start gap-4 px-6 py-4">
-                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-xs font-black text-white">1</span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-gray-700 mb-0.5">Visao Computacional e OCR</p>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    {analysis.identifiedBrand || analysis.identifiedModel
-                      ? `Marca e modelo extraidos${(analysis as unknown as {identificationMethod?: string}).identificationMethod ? ` por ${(analysis as unknown as {identificationMethod?: string}).identificationMethod}` : " via leitura da placa de identificação"}. Identificado: ${[analysis.identifiedBrand, analysis.identifiedModel].filter(Boolean).join(" ")}.`
-                      : "A IA analisou a imagem e dados textuais buscando placa de identificação, silhueta e componentes visiveis do equipamento."}
-                  </p>
-                </div>
+          <div className="rounded-xl border border-[#005B2A] shadow-md overflow-hidden">
+            {/* Cabeçalho escuro */}
+            <div className="bg-[#005B2A] px-6 py-4 flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-green-300 shrink-0" />
+              <div>
+                <p className="text-sm font-black text-white uppercase tracking-widest leading-none mb-0.5">Diagnóstico Final IA</p>
+                <p className="text-xs text-green-300">Resultado completo da análise por inteligência artificial — 4 etapas</p>
               </div>
-
-              {/* Etapa 2: Redes Neurais de Similaridade */}
-              <div className="flex items-start gap-4 px-6 py-4">
-                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-xs font-black text-white">2</span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-gray-700 mb-0.5">Redes Neurais de Similaridade</p>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    Perfil de consumo e caracteristicas técnicas comparados com banco de dados historico de equipamentos industriais brasileiros.
-                    {analysis.identifiedType ? ` Tipo confirmado: ${analysis.identifiedType}.` : ""}
-                  </p>
-                </div>
-              </div>
-
-              {/* Etapa 3: Banco de Legados e Fator de Envelhecimento */}
-              <div className="flex items-start gap-4 px-6 py-4">
-                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-xs font-black text-white">3</span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-gray-700 mb-0.5">Banco de Legados + Fator de Envelhecimento</p>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    Curvas de eficiência nominal foram cruzadas com o tempo de operação para calcular o <span className="font-semibold text-gray-700">Carbono Invisivel</span> — o CO₂ extra gerado pela degradação da máquina que nao aparece nos medidores convencionais.
-                  </p>
-                </div>
-              </div>
-
-              {/* Etapa 4: Motor Prescritivo */}
-              <div className="flex items-start gap-4 px-6 py-4">
-                <div className="w-7 h-7 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-xs font-black text-white">4</span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-gray-700 mb-0.5">Motor Prescritivo de Retrofit</p>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    Biblioteca de solucoes de descarbonização consultada: inversores de frequencia para cargas variaveis, motores IE3/IE4 para substituicao, sensores de temperatura/vibracao para risco de superaquecimento.
-                    {topRec ? ` Ação principal recomendada: ${topRec.item}.` : ""}
-                  </p>
-                </div>
-              </div>
-
             </div>
 
-            {/* Diagnóstico resumido da IA */}
+            {/* Identidade da Máquina */}
+            <div className="bg-[#007A33] px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { label: "Tipo", value: analysis.identifiedType || equipment.type || "—" },
+                { label: "Marca", value: analysis.identifiedBrand || equipment.brand || "—" },
+                { label: "Modelo", value: analysis.identifiedModel || equipment.model || "—" },
+                { label: "Ano de Fabricação", value: equipment.yearManufactured || (analysis as unknown as {estimatedYearManufactured?: number}).estimatedYearManufactured || "—" },
+              ].map(({ label, value }) => (
+                <div key={label}>
+                  <p className="text-[10px] text-green-300 uppercase tracking-widest font-semibold mb-0.5">{label}</p>
+                  <p className="text-sm font-bold text-white truncate">{String(value)}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Métricas principais */}
+            <div className="bg-white px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 border-b border-gray-100">
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold mb-1">Nível de Eficiência</p>
+                <p className={`text-sm font-black ${level === "inefficient" ? "text-red-600" : level === "optimized" ? "text-[#007A33]" : "text-amber-600"}`}>{status.label}</p>
+              </div>
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold mb-1">Emissão CO₂</p>
+                <p className="text-sm font-black text-gray-800">{fmt(co2Monthly, 1)} <span className="text-xs font-normal text-gray-400">kg/mês</span></p>
+              </div>
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold mb-1">Consumo Mensal</p>
+                <p className="text-sm font-black text-gray-800">{fmt(monthlyKwh)} <span className="text-xs font-normal text-gray-400">kWh</span></p>
+              </div>
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold mb-1">Fator de Envelhecimento</p>
+                <p className="text-sm font-black text-gray-800">
+                  {(analysis as unknown as {agingFactor?: number}).agingFactor
+                    ? `${Math.round(((analysis as unknown as {agingFactor?: number}).agingFactor!) * 100)}%`
+                    : "—"
+                  }
+                  <span className="text-xs font-normal text-gray-400 ml-1">eficiência atual</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Resumo da IA */}
             {analysis.aiSummary && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
-                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnóstico da IA</p>
-                <p className="text-xs text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
+              <div className="bg-green-50 px-6 py-4 border-b border-green-100">
+                <p className="text-[10px] font-bold text-[#007A33] uppercase tracking-widest mb-2">Laudo Técnico</p>
+                <p className="text-sm text-gray-700 leading-relaxed">{analysis.aiSummary}</p>
               </div>
             )}
+
+            {/* Problemas detectados */}
+            {problems.length > 0 && (
+              <div className="px-6 py-4 border-b border-gray-100 bg-white">
+                <p className="text-[10px] font-bold text-red-500 uppercase tracking-widest mb-3">Problemas Detectados</p>
+                <div className="space-y-2">
+                  {problems.map((p, i) => (
+                    <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-red-50 border border-red-100">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                      <p className="text-xs text-red-700">{p}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Método de identificação */}
+            <div className="bg-white px-6 py-4">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Metodologia — 4 Etapas da Análise</p>
+              <div className="space-y-3">
+                {[
+                  {
+                    n: "1",
+                    title: "Visão Computacional e OCR",
+                    text: analysis.identifiedBrand || analysis.identifiedModel
+                      ? `Marca e modelo extraídos${(analysis as unknown as {identificationMethod?: string}).identificationMethod ? ` por ${(analysis as unknown as {identificationMethod?: string}).identificationMethod}` : " via leitura da placa de identificação"}. Identificado: ${[analysis.identifiedBrand, analysis.identifiedModel].filter(Boolean).join(" ")}.`
+                      : "A IA analisou a imagem e dados textuais buscando placa de identificação, silhueta e componentes visíveis do equipamento.",
+                  },
+                  {
+                    n: "2",
+                    title: "Redes Neurais de Similaridade",
+                    text: `Perfil de consumo e características técnicas comparados com banco de dados histórico de equipamentos industriais brasileiros.${analysis.identifiedType ? ` Tipo confirmado: ${analysis.identifiedType}.` : ""}`,
+                  },
+                  {
+                    n: "3",
+                    title: "Banco de Legados + Fator de Envelhecimento",
+                    text: "Curvas de eficiência nominal cruzadas com o tempo de operação para calcular o Carbono Invisível — CO₂ extra gerado pela degradação que não aparece nos medidores convencionais.",
+                  },
+                  {
+                    n: "4",
+                    title: "Motor Prescritivo de Retrofit",
+                    text: `Biblioteca de soluções de descarbonização consultada: inversores de frequência para cargas variáveis, motores IE3/IE4 para substituição, sensores de temperatura/vibração.${topRec ? ` Ação principal recomendada: ${topRec.item}.` : ""}`,
+                  },
+                ].map(({ n, title, text }) => (
+                  <div key={n} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-[#005B2A] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="text-[10px] font-black text-white">{n}</span>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-gray-700 mb-0.5">{title}</p>
+                      <p className="text-xs text-gray-500 leading-relaxed">{text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -804,27 +846,55 @@ export default function EquipmentDetail() {
           </button>
           {showTech && (
             <div className="border-t border-gray-100 px-6 pb-5 pt-3">
-              {/* Consumo energético inline */}
-              {(monthlyKwh > 0 || reductionPct > 0) && (
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  {monthlyKwh > 0 && (
+              {/* Consumo energético — horário, diário, mensal e total anual */}
+              {monthlyKwh > 0 && (() => {
+                const hourlyKwh  = analysis?.estimatedConsumptionHourlyKwh ?? null;
+                const dailyKwh   = hourlyKwh && equipment.hoursPerDay ? hourlyKwh * equipment.hoursPerDay : null;
+                const annualKwh  = monthlyKwh * 12;
+                return (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    {hourlyKwh && (
+                      <div className="flex items-center gap-2.5 rounded-lg bg-amber-50 border border-amber-100 px-3 py-2.5">
+                        <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-gray-700">{fmt(hourlyKwh, 2)} <span className="font-normal text-gray-400">kWh/h</span></p>
+                          <p className="text-xs text-gray-400">consumo horário</p>
+                        </div>
+                      </div>
+                    )}
+                    {dailyKwh && (
+                      <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+                        <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-gray-700">{fmt(dailyKwh, 1)} <span className="font-normal text-gray-400">kWh/dia</span></p>
+                          <p className="text-xs text-gray-400">consumo diário</p>
+                        </div>
+                      </div>
+                    )}
                     <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
                       <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                       <div>
-                        <p className="text-xs font-bold text-gray-700">{fmt(monthlyKwh)} <span className="font-normal text-gray-400">kWh/mes</span></p>
-                        <p className="text-xs text-gray-400">consumo energético atual</p>
+                        <p className="text-xs font-bold text-gray-700">{fmt(monthlyKwh)} <span className="font-normal text-gray-400">kWh/mês</span></p>
+                        <p className="text-xs text-gray-400">consumo mensal</p>
                       </div>
                     </div>
-                  )}
-                  {reductionPct > 0 && (
-                    <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <TrendingDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                    <div className="flex items-center gap-2.5 rounded-lg bg-green-50 border border-green-200 px-3 py-2.5">
+                      <BarChart2 className="w-3.5 h-3.5 text-[#00B140] shrink-0" />
                       <div>
-                        <p className="text-xs font-bold text-gray-700">{fmt(reductionPct, 0)}%</p>
-                        <p className="text-xs text-gray-400">redução de emissões possivel</p>
+                        <p className="text-xs font-bold text-[#007A33]">{fmt(annualKwh)} <span className="font-normal text-gray-400">kWh/ano</span></p>
+                        <p className="text-xs text-gray-400">consumo máximo total</p>
                       </div>
                     </div>
-                  )}
+                  </div>
+                );
+              })()}
+              {reductionPct > 0 && (
+                <div className="flex items-center gap-2.5 rounded-lg bg-blue-50 border border-blue-100 px-3 py-2.5 mb-4">
+                  <TrendingDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-gray-700">{fmt(reductionPct, 0)}% <span className="font-normal text-gray-400">de redução possível</span></p>
+                    <p className="text-xs text-gray-400">potencial de descarbonização estimado</p>
+                  </div>
                 </div>
               )}
               {techRows.map(([label, value]) => (
