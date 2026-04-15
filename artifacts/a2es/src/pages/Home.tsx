@@ -1,11 +1,11 @@
 import { Link } from "wouter";
-import { ArrowRight, Cpu, Leaf, TrendingDown, FileText, BarChart2, MessageSquare, CheckCircle, Zap, ShieldCheck, Factory } from "lucide-react";
+import { ArrowRight, Cpu, Leaf, TrendingDown, FileText, BarChart2, MessageSquare, CheckCircle, Zap, ShieldCheck, Factory, ArrowUpRight } from "lucide-react";
 
 const stats = [
-  { value: "até 40%", label: "Redução no Consumo Elétrico" },
-  { value: "até 35%", label: "Redução de Emissões CO₂" },
-  { value: "18–36", label: "Meses de Payback Médio" },
-  { value: "100%", label: "Compatível com BNDES" },
+  { value: "até 40%", label: "Redução no Consumo Elétrico", color: "text-[#00B140]" },
+  { value: "até 35%", label: "Redução de Emissões CO₂", color: "text-emerald-400" },
+  { value: "18–36 m", label: "Payback Médio do Retrofit", color: "text-green-300" },
+  { value: "100%", label: "Compatível com BNDES", color: "text-teal-400" },
 ];
 
 const solutions = [
@@ -15,6 +15,7 @@ const solutions = [
     description: "Envie uma foto ou descreva a máquina. A IA identifica o equipamento, estima consumo, CO₂ e detecta ineficiências automaticamente.",
     href: "/scan",
     cta: "Iniciar diagnóstico",
+    accent: "border-t-[#00B140]",
   },
   {
     icon: BarChart2,
@@ -22,20 +23,23 @@ const solutions = [
     description: "Visualize o inventário de ativos com indicadores de eficiência, histórico de emissões e prioridades de modernização em tempo real.",
     href: "/dashboard",
     cta: "Ver dashboard",
+    accent: "border-t-emerald-500",
   },
   {
     icon: FileText,
-    title: "Relatório para Financiamento",
+    title: "Relatório BNDES",
     description: "Gere automaticamente relatórios técnicos e ESG formatados para submissão a linhas de crédito sustentável do BNDES e bancos de fomento.",
     href: "/equipment",
     cta: "Ver exemplo",
+    accent: "border-t-green-600",
   },
   {
     icon: MessageSquare,
-    title: "Especialista Disponível 24h",
+    title: "Especialista 24h",
     description: "Converse em tempo real com nossa IA especialista em eficiência energética industrial, retrofit e regulamentações ESG brasileiras.",
     href: "/chat",
     cta: "Iniciar consulta",
+    accent: "border-t-teal-500",
   },
 ];
 
@@ -43,22 +47,26 @@ const steps = [
   {
     number: "01",
     title: "Cadastre o equipamento",
-    description: "Envie uma foto da placa de identificação ou descreva a máquina. Adicione dados de operação como horas de uso e setor.",
+    description: "Envie uma foto da placa de identificação ou descreva a máquina com dados de operação.",
+    icon: Factory,
   },
   {
     number: "02",
-    title: "Receba o diagnóstico de IA",
-    description: "Em segundos, a IA analisa o equipamento, estima consumo energético, pegada de carbono e potencial de economia.",
+    title: "Diagnóstico por IA",
+    description: "Em segundos, a IA estima consumo energético, pegada de carbono e potencial de economia.",
+    icon: Cpu,
   },
   {
     number: "03",
     title: "Priorize o retrofit",
-    description: "O dashboard ESG organiza automaticamente os ativos por nível de urgência, ROI e impacto ambiental.",
+    description: "O dashboard ESG organiza automaticamente os ativos por urgência, ROI e impacto ambiental.",
+    icon: BarChart2,
   },
   {
     number: "04",
     title: "Obtenha financiamento",
-    description: "Gere relatórios técnicos prontos para submissão ao BNDES Eficiência e demais linhas de crédito sustentável.",
+    description: "Gere relatórios técnicos prontos para submissão ao BNDES Eficiência e crédito sustentável.",
+    icon: FileText,
   },
 ];
 
@@ -75,159 +83,215 @@ export default function Home() {
   return (
     <div className="flex-1 flex flex-col">
 
-      {/* HERO */}
+      {/* ── HERO ── */}
       <section className="bg-white pt-8 pb-0 overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center min-h-[480px]">
+          <div className="grid lg:grid-cols-2 gap-12 items-center min-h-[500px]">
+
             {/* Left */}
             <div className="py-12">
-              <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-[#007A33] text-xs font-semibold px-3 py-1.5 mb-6">
+              <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-[#007A33] text-xs font-semibold px-3 py-1.5 mb-6 rounded-full">
                 <span className="w-2 h-2 rounded-full bg-[#00B140] animate-pulse" />
                 Plataforma de Eficiência Industrial com IA
               </div>
-              <h1 className="text-4xl lg:text-5xl font-black text-[#333333] leading-tight tracking-tight mb-6">
+              <h1 className="text-4xl lg:text-5xl font-black text-[#1A1A1A] leading-[1.1] tracking-tight mb-6">
                 Transforme suas<br />
                 <span className="text-[#00B140]">Máquinas Legadas</span><br />
                 em Ativos Inteligentes
               </h1>
               <p className="text-base text-gray-500 leading-relaxed max-w-lg mb-8">
-                MaquinAI é a espinha dorsal digital para a sustentabilidade industrial de PMEs brasileiras. 
-                Diagnostique ineficiências, priorize retrofits e acesse financiamento BNDES com relatórios gerados por IA.
+                MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/scan" className="no-underline">
-                  <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold px-7 py-3.5 text-sm transition-colors">
+                  <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-7 py-3.5 text-sm transition-all shadow-lg shadow-green-200 hover:shadow-green-300 rounded-sm">
                     Analisar Equipamento
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </Link>
                 <Link href="/dashboard" className="no-underline">
-                  <button className="flex items-center gap-2 border border-gray-300 hover:border-[#00B140] text-[#333333] hover:text-[#00B140] font-semibold px-7 py-3.5 text-sm transition-colors bg-white">
+                  <button className="flex items-center gap-2 border-2 border-gray-200 hover:border-[#00B140] text-[#333333] hover:text-[#00B140] font-semibold px-7 py-3.5 text-sm transition-all bg-white rounded-sm">
                     Ver Dashboard ESG
                   </button>
                 </Link>
               </div>
+
+              {/* Mini trust indicators */}
+              <div className="flex items-center gap-4 mt-8 pt-8 border-t border-gray-100">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-[#00B140]" />
+                  <span className="text-xs text-gray-500 font-medium">Sem cadastro</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-[#00B140]" />
+                  <span className="text-xs text-gray-500 font-medium">BNDES compatível</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-[#00B140]" />
+                  <span className="text-xs text-gray-500 font-medium">ISO 50001</span>
+                </div>
+              </div>
             </div>
 
             {/* Right — visual panel */}
-            <div className="hidden lg:block h-full min-h-[480px] relative bg-[#007A33] overflow-hidden">
-              {/* decorative pattern */}
-              <div className="absolute inset-0">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[#00B140]/30 rounded-full -translate-y-32 translate-x-32" />
-                <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#00B140]/20 rounded-full translate-y-24 -translate-x-24" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border border-white/10 rounded-full" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 border border-white/10 rounded-full" />
+            <div className="hidden lg:flex h-full min-h-[500px] relative bg-gradient-to-br from-[#005B2A] via-[#007A33] to-[#00B140] overflow-hidden flex-col justify-between p-10 rounded-sm">
+              {/* decorative circles */}
+              <div className="absolute inset-0 pointer-events-none">
+                <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-36 translate-x-36" />
+                <div className="absolute bottom-0 left-0 w-56 h-56 bg-white/5 rounded-full translate-y-28 -translate-x-28" />
+                <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0)", backgroundSize: "28px 28px" }} />
               </div>
-              {/* content */}
-              <div className="relative z-10 p-10 h-full flex flex-col justify-center gap-4">
+
+              {/* Label */}
+              <div className="relative flex items-center gap-2 mb-2">
+                <div className="w-1 h-5 bg-white/40" />
+                <p className="text-white/60 text-xs font-bold uppercase tracking-widest">Exemplo de análise ao vivo</p>
+              </div>
+
+              {/* Cards */}
+              <div className="relative space-y-3 flex-1 flex flex-col justify-center">
                 {[
-                  { icon: Zap, label: "Consumo identificado", value: "55 kW · 4.656 kWh/mês" },
-                  { icon: Leaf, label: "Emissão estimada", value: "380 kg CO₂/mês" },
-                  { icon: TrendingDown, label: "Potencial de economia", value: "Até R$ 1.200/mês" },
-                  { icon: ShieldCheck, label: "Nível de eficiência", value: "Ineficiente — Retrofit prioritário" },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-start gap-4 bg-white/10 backdrop-blur-sm border border-white/15 p-4">
-                    <div className="w-9 h-9 bg-[#00B140] flex items-center justify-center shrink-0">
+                  { icon: Zap,         label: "Consumo identificado",  value: "55 kW · 4.656 kWh/mês",             accent: "bg-amber-400" },
+                  { icon: Leaf,        label: "Emissão estimada",       value: "380 kg CO₂/mês",                     accent: "bg-red-400" },
+                  { icon: TrendingDown,label: "Potencial de economia",  value: "Até R$ 1.200/mês",                   accent: "bg-[#00B140]" },
+                  { icon: ShieldCheck, label: "Nível de eficiência",    value: "Ineficiente — Retrofit prioritário", accent: "bg-orange-400" },
+                ].map(({ icon: Icon, label, value, accent }) => (
+                  <div key={label} className="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/10 p-4 rounded-lg hover:bg-white/15 transition-colors">
+                    <div className={`w-8 h-8 ${accent} flex items-center justify-center shrink-0 rounded-md`}>
                       <Icon className="w-4 h-4 text-white" />
                     </div>
-                    <div>
-                      <p className="text-white/60 text-xs font-medium uppercase tracking-wide">{label}</p>
-                      <p className="text-white font-semibold text-sm mt-0.5">{value}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white/50 text-[10px] font-semibold uppercase tracking-wider">{label}</p>
+                      <p className="text-white font-bold text-sm mt-0.5 truncate">{value}</p>
                     </div>
                   </div>
                 ))}
               </div>
+
+              {/* Bottom tag */}
+              <div className="relative mt-4 flex items-center gap-2">
+                <div className="flex-1 h-px bg-white/20" />
+                <span className="text-white/40 text-[10px] font-semibold uppercase tracking-widest">Gerado por IA em segundos</span>
+                <div className="flex-1 h-px bg-white/20" />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* STATS BAR */}
-      <section className="bg-[#333333] py-10">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map(({ value, label }) => (
-              <div key={label} className="text-center">
-                <p className="text-3xl font-black text-[#00B140]">{value}</p>
-                <p className="text-gray-400 text-xs font-medium mt-1 uppercase tracking-wide">{label}</p>
+      {/* ── STATS BAR ── */}
+      <section className="bg-[#1A1A1A] py-0 border-t border-white/5">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4">
+            {stats.map(({ value, label, color }, i) => (
+              <div
+                key={label}
+                className={`text-center py-10 px-6 relative ${i < 3 ? "border-r border-white/10" : ""}`}
+              >
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-[#00B140]/60" />
+                <p className={`text-3xl font-black ${color} mb-1`}>{value}</p>
+                <p className="text-gray-500 text-xs font-medium uppercase tracking-wide">{label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SOLUTIONS */}
+      {/* ── SOLUTIONS ── */}
       <section className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="mb-12">
             <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Soluções</p>
-            <h2 className="text-3xl font-black text-[#333333] leading-tight">
-              Uma plataforma completa para<br />eficiência industrial
+            <h2 className="text-3xl font-black text-[#1A1A1A] leading-tight">
+              Uma plataforma completa para<br className="hidden md:block" />eficiência industrial
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-0 border border-gray-200">
-            {solutions.map(({ icon: Icon, title, description, href, cta }, i) => (
-              <div key={title} className={`p-8 border-gray-200 ${i < 3 ? "border-r" : ""} group hover:bg-green-50 transition-colors`}>
-                <div className="w-10 h-10 bg-[#00B140] flex items-center justify-center mb-5 group-hover:bg-[#007A33] transition-colors">
-                  <Icon className="w-5 h-5 text-white" />
-                </div>
-                <h3 className="font-bold text-[#333333] text-base mb-3">{title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed mb-6">{description}</p>
-                <Link href={href} className="no-underline">
-                  <span className="flex items-center gap-1.5 text-[#00B140] text-sm font-semibold group-hover:gap-2.5 transition-all">
-                    {cta} <ArrowRight className="w-3.5 h-3.5" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {solutions.map(({ icon: Icon, title, description, href, cta, accent }) => (
+              <Link key={title} href={href} className="no-underline group">
+                <div className={`h-full flex flex-col p-7 border-2 border-gray-100 border-t-4 ${accent} hover:border-gray-200 hover:shadow-lg transition-all bg-white rounded-sm`}>
+                  <div className="w-11 h-11 bg-[#00B140] group-hover:bg-[#007A33] flex items-center justify-center mb-5 transition-colors rounded-md">
+                    <Icon className="w-5 h-5 text-white" />
+                  </div>
+                  <h3 className="font-bold text-[#1A1A1A] text-base mb-3">{title}</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-5 flex-1">{description}</p>
+                  <span className="flex items-center gap-1.5 text-[#00B140] text-sm font-bold group-hover:gap-3 transition-all">
+                    {cta} <ArrowUpRight className="w-3.5 h-3.5" />
                   </span>
-                </Link>
-              </div>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="bg-[#F5F5F5] py-20">
+      {/* ── HOW IT WORKS ── */}
+      <section className="bg-[#F8F8F8] py-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="mb-12">
+          <div className="mb-14">
             <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Como funciona</p>
-            <h2 className="text-3xl font-black text-[#333333]">Do diagnóstico ao financiamento em 4 etapas</h2>
+            <h2 className="text-3xl font-black text-[#1A1A1A]">Do diagnóstico ao financiamento em 4 etapas</h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {steps.map(({ number, title, description }) => (
-              <div key={number} className="relative">
-                <div className="text-6xl font-black text-[#00B140]/15 leading-none mb-4 select-none">{number}</div>
-                <div className="w-8 h-0.5 bg-[#00B140] mb-4" />
-                <h3 className="font-bold text-[#333333] text-base mb-2">{title}</h3>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-0 relative">
+            {/* Connector line desktop */}
+            <div className="hidden lg:block absolute top-7 left-[calc(12.5%+1rem)] right-[calc(12.5%+1rem)] h-px bg-[#00B140]/20 z-0" />
+            {steps.map(({ number, title, description, icon: Icon }, idx) => (
+              <div key={number} className="relative z-10 flex flex-col items-start px-6 pb-8 lg:pb-0">
+                {/* Number circle */}
+                <div className="w-14 h-14 rounded-full bg-[#005B2A] flex items-center justify-center mb-5 shadow-lg shadow-green-900/20 shrink-0">
+                  <span className="text-lg font-black text-white">{number}</span>
+                </div>
+                {idx < 3 && (
+                  <div className="lg:hidden w-px h-8 bg-[#00B140]/30 ml-7 mb-0 -mt-2 mb-3" />
+                )}
+                <Icon className="w-4 h-4 text-[#00B140] mb-2" />
+                <h3 className="font-bold text-[#1A1A1A] text-base mb-2">{title}</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
+          <div className="mt-12 flex justify-center">
+            <Link href="/scan" className="no-underline">
+              <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-8 py-3.5 text-sm transition-all rounded-sm shadow-lg shadow-green-200">
+                Começar análise agora <ArrowRight className="w-4 h-4" />
+              </button>
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* BENEFITS */}
+      {/* ── BENEFITS ── */}
       <section className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
               <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Por que MaquinAI</p>
-              <h2 className="text-3xl font-black text-[#333333] leading-tight mb-6">
+              <h2 className="text-3xl font-black text-[#1A1A1A] leading-tight mb-6">
                 Construído para a realidade<br />industrial brasileira
               </h2>
               <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                MaquinAI combina análise de visão computacional de última geração com conhecimento profundo de eficiência energética industrial e regulamentações brasileiras para entregar diagnósticos precisos e acionáveis.
+                MaquinAI combina visão computacional de última geração com conhecimento profundo de eficiência energética industrial e regulamentações brasileiras para entregar diagnósticos precisos e acionáveis.
               </p>
-              <Link href="/scan" className="no-underline">
-                <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold px-7 py-3.5 text-sm transition-colors">
-                  Começar agora
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </Link>
+              <div className="flex gap-3">
+                <Link href="/scan" className="no-underline">
+                  <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-7 py-3.5 text-sm transition-all rounded-sm">
+                    Começar agora <ArrowRight className="w-4 h-4" />
+                  </button>
+                </Link>
+                <Link href="/chat" className="no-underline">
+                  <button className="flex items-center gap-2 border-2 border-gray-200 hover:border-[#00B140] text-gray-600 hover:text-[#007A33] font-semibold px-7 py-3.5 text-sm transition-all rounded-sm">
+                    Consultar IA
+                  </button>
+                </Link>
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-3">
-              {benefits.map((benefit) => (
-                <div key={benefit} className="flex items-start gap-3 p-4 border border-gray-100 hover:border-[#00B140]/30 hover:bg-green-50/30 transition-colors">
-                  <CheckCircle className="w-4 h-4 text-[#00B140] shrink-0 mt-0.5" />
-                  <p className="text-sm text-[#333333]">{benefit}</p>
+            <div className="space-y-2">
+              {benefits.map((benefit, i) => (
+                <div key={benefit} className="flex items-start gap-3 p-4 rounded-lg hover:bg-green-50 transition-colors border border-transparent hover:border-green-100 group">
+                  <div className="w-5 h-5 rounded-full bg-[#00B140]/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#00B140] transition-colors">
+                    <CheckCircle className="w-3 h-3 text-[#00B140] group-hover:text-white transition-colors" />
+                  </div>
+                  <p className="text-sm text-[#333333] leading-relaxed">{benefit}</p>
                 </div>
               ))}
             </div>
@@ -235,32 +299,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA BANNER */}
-      <section className="bg-[#007A33] py-16">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div>
-              <h2 className="text-2xl font-black text-white mb-2">Pronto para reduzir custos e emissões?</h2>
-              <p className="text-green-200 text-sm">Análise seu primeiro equipamento gratuitamente. Sem cadastro necessário.</p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <Link href="/scan" className="no-underline">
-                <button className="bg-white text-[#007A33] hover:bg-gray-100 font-bold px-8 py-3.5 text-sm transition-colors">
-                  Analisar Equipamento
-                </button>
-              </Link>
-              <Link href="/chat" className="no-underline">
-                <button className="border border-white/40 text-white hover:bg-white/10 font-semibold px-8 py-3.5 text-sm transition-colors">
-                  Falar com Especialista
-                </button>
-              </Link>
-            </div>
+      {/* ── CTA BANNER ── */}
+      <section className="relative bg-[#005B2A] py-20 overflow-hidden">
+        <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)", backgroundSize: "24px 24px" }} />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#00B140]/20 rounded-full translate-x-48 -translate-y-48 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#00B140]/15 rounded-full -translate-x-36 translate-y-36 blur-3xl" />
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-8 text-center">
+          <p className="text-green-300 text-xs font-bold uppercase tracking-widest mb-3">Comece hoje</p>
+          <h2 className="text-3xl lg:text-4xl font-black text-white mb-4 leading-tight">
+            Pronto para reduzir custos<br className="hidden md:block" />e emissões de CO₂?
+          </h2>
+          <p className="text-green-200 text-sm mb-10 max-w-md mx-auto">Analise seu primeiro equipamento agora. Sem cadastro. Relatório gerado em segundos.</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/scan" className="no-underline">
+              <button className="flex items-center justify-center gap-2 bg-white text-[#007A33] hover:bg-gray-100 font-black px-9 py-4 text-sm transition-all rounded-sm shadow-xl">
+                Analisar Equipamento <ArrowRight className="w-4 h-4" />
+              </button>
+            </Link>
+            <Link href="/chat" className="no-underline">
+              <button className="flex items-center justify-center gap-2 border-2 border-white/30 text-white hover:border-white/60 hover:bg-white/5 font-semibold px-9 py-4 text-sm transition-all rounded-sm">
+                Falar com Especialista IA
+              </button>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-[#333333] py-12">
+      {/* ── FOOTER ── */}
+      <footer className="bg-[#111111] py-14">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
             <div className="col-span-2 md:col-span-1">
@@ -271,11 +337,11 @@ export default function Home() {
                 </div>
                 <span className="text-white font-black text-lg">MaquinAI</span>
               </div>
-              <p className="text-gray-400 text-xs leading-relaxed mb-3">
+              <p className="text-gray-500 text-xs leading-relaxed mb-4">
                 IA para Energia e Sustentabilidade — Plataforma de eficiência energética para a indústria brasileira.
               </p>
-              <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 w-fit">
-                <svg width="16" height="16" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-md px-2.5 py-1.5 w-fit">
+                <svg width="14" height="14" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="28" height="28" fill="#3DCD58"/>
                   <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
                 </svg>
@@ -285,7 +351,7 @@ export default function Home() {
             {[
               {
                 label: "Plataforma",
-                links: ["Diagnóstico IA", "Acervo de Equipamentos", "Dashboard ESG", "Especialista IA"],
+                links: ["Diagnóstico IA", "Acervo", "Dashboard ESG", "Consultor IA"],
                 hrefs: ["/scan", "/equipment", "/dashboard", "/chat"],
               },
               {
@@ -301,10 +367,10 @@ export default function Home() {
             ].map(({ label, links, hrefs }) => (
               <div key={label}>
                 <p className="text-white text-xs font-bold uppercase tracking-widest mb-4">{label}</p>
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {links.map((link, i) => (
                     <li key={link}>
-                      <Link href={hrefs[i]} className="text-gray-400 hover:text-[#00B140] text-xs transition-colors no-underline">
+                      <Link href={hrefs[i]} className="text-gray-500 hover:text-[#00B140] text-xs transition-colors no-underline">
                         {link}
                       </Link>
                     </li>
@@ -313,9 +379,9 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
-            <p className="text-gray-500 text-xs">© 2026 MaquinAI — IA para Energia e Sustentabilidade. Todos os direitos reservados.</p>
-            <p className="text-gray-600 text-xs">Desenvolvido para PMEs industriais brasileiras</p>
+          <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
+            <p className="text-gray-600 text-xs">© 2026 MaquinAI — IA para Energia e Sustentabilidade. Todos os direitos reservados.</p>
+            <p className="text-gray-700 text-xs">Desenvolvido para PMEs industriais brasileiras</p>
           </div>
         </div>
       </footer>

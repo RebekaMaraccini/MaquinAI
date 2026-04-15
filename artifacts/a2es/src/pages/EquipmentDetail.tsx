@@ -213,63 +213,82 @@ export default function EquipmentDetail() {
         </button>
 
         {/* ── 1. TITULO / STATUS ── */}
-        <Card className={`border-t-4 ${status.topBorder}`}>
+        <Card className="overflow-hidden shadow-md">
+          {/* Colored banner top */}
+          <div className={`px-6 py-3 flex items-center justify-between gap-3 ${
+            level === "inefficient" ? "bg-red-500" : level === "optimized" ? "bg-[#00B140]" : "bg-amber-400"
+          }`}>
+            <div className="flex items-center gap-2">
+              <Icon className="w-4 h-4 text-white" />
+              <p className="text-white text-xs font-black uppercase tracking-widest">{status.label}</p>
+            </div>
+            <span className={`text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-white`}>
+              {priority.label}
+            </span>
+          </div>
+
           <div className="px-6 py-5">
             <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div>
+              <div className="flex-1">
                 {equipment.type && (
                   <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1 flex items-center gap-1.5">
                     <Factory className="w-3.5 h-3.5" /> {equipment.type}
                   </p>
                 )}
                 <h1 className="text-2xl font-black text-gray-900 leading-tight">{equipment.name}</h1>
-                {/* Linha de identificação: marca · modelo · ano */}
-                <div className="flex items-center flex-wrap gap-2 mt-1.5">
-                  {equipment.brand && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                      {equipment.brand}
-                    </span>
-                  )}
-                  {equipment.model && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                      {equipment.model}
-                    </span>
-                  )}
+                <div className="flex items-center flex-wrap gap-2 mt-2">
+                  {[equipment.brand, analysis?.identifiedBrand && !equipment.brand ? analysis.identifiedBrand : null].filter(Boolean).map(b => (
+                    <span key={b} className="inline-flex items-center text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">{b}</span>
+                  ))}
+                  {[equipment.model, analysis?.identifiedModel && !equipment.model ? analysis.identifiedModel : null].filter(Boolean).map(m => (
+                    <span key={m} className="inline-flex items-center text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">{m}</span>
+                  ))}
                   {equipment.yearManufactured && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold bg-[#005B2A] text-white px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center text-xs font-black bg-[#005B2A] text-white px-2.5 py-0.5 rounded-full">
                       {equipment.yearManufactured}
-                    </span>
-                  )}
-                  {analysis?.identifiedBrand && !equipment.brand && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                      {analysis.identifiedBrand}
-                    </span>
-                  )}
-                  {analysis?.identifiedModel && !equipment.model && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                      {analysis.identifiedModel}
                     </span>
                   )}
                 </div>
                 {(equipment as typeof equipment & { logisticsCode?: string }).logisticsCode && (
-                  <div className="flex items-center gap-1 mt-2 text-xs font-mono font-bold text-[#007A33] bg-green-50 border border-green-200 px-2 py-1 rounded-md w-fit">
+                  <div className="flex items-center gap-1 mt-2.5 text-xs font-mono font-bold text-[#007A33] bg-green-50 border border-green-200 px-2 py-1 rounded-md w-fit">
                     <Hash className="w-3 h-3" />
                     {(equipment as typeof equipment & { logisticsCode?: string }).logisticsCode}
                   </div>
                 )}
               </div>
-              <div className="flex flex-col items-end gap-2 shrink-0">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold rounded-lg ${status.badgeBg} ${status.badgeText}`}>
-                  <Icon className="w-4 h-4" />
-                  {status.label}
-                </span>
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full ${priority.bg} ${priority.text}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${priority.dot}`} />
-                  {priority.label}
-                </span>
+              {/* Quick action */}
+              <div className="shrink-0">
+                <button
+                  onClick={handleGenerateReport}
+                  disabled={generateReport.isPending}
+                  className="flex items-center gap-2 bg-[#005B2A] hover:bg-[#007A33] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  {existingReport ? "Relatório BNDES" : "Gerar Relatório"}
+                </button>
               </div>
             </div>
+
             <p className="text-sm text-gray-500 mt-3 leading-relaxed">{status.sublabel}</p>
+
+            {/* Efficiency gauge */}
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold mb-2">Nível de eficiência</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 flex gap-1">
+                  <div className={`h-2 flex-1 rounded-l-full transition-all ${level === "inefficient" ? "bg-red-500" : "bg-gray-100"}`} />
+                  <div className={`h-2 flex-1 transition-all ${level === "average" ? "bg-amber-400" : "bg-gray-100"}`} />
+                  <div className={`h-2 flex-1 rounded-r-full transition-all ${level === "optimized" ? "bg-[#00B140]" : "bg-gray-100"}`} />
+                </div>
+                <div className="flex items-center gap-2 text-xs text-gray-400 font-medium shrink-0">
+                  <span className="text-red-400">Ineficiente</span>
+                  <span className="text-gray-300">·</span>
+                  <span className="text-amber-400">Médio</span>
+                  <span className="text-gray-300">·</span>
+                  <span className="text-[#00B140]">Otimizado</span>
+                </div>
+              </div>
+            </div>
           </div>
         </Card>
 
