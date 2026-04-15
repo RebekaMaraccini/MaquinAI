@@ -48,10 +48,10 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all no-underline whitespace-nowrap ${
+                className={`px-3 py-1.5 text-sm rounded-md transition-all no-underline whitespace-nowrap ${
                   isActive(href)
-                    ? "bg-green-50 text-[#00B140] font-semibold"
-                    : "text-gray-600 hover:text-[#1A1A1A] hover:bg-gray-100"
+                    ? "text-[#00B140] font-bold border-b-2 border-[#007A33] bg-transparent rounded-none"
+                    : "font-medium text-gray-600 hover:text-[#1A1A1A] hover:bg-gray-100"
                 }`}
               >
                 {label}
