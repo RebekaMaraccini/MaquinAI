@@ -115,7 +115,7 @@ export default function Home() {
             </div>
 
             {/* Bloco de texto com backdrop branco */}
-            <div className="relative px-8 py-6 rounded-2xl" style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)" }}>
+            <div className="relative px-8 py-6 rounded-2xl" style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)", boxShadow: "0 8px 40px rgba(0,0,0,0.35)" }}>
               <h1 className="text-4xl lg:text-6xl font-black leading-[1.1] tracking-tight mb-5" style={{ color: "#1a1a1a" }}>
                 Transforme suas<br />
                 <span style={{ color: "#00B140" }}>Máquinas Legadas</span><br />
