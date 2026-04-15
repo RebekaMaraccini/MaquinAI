@@ -94,7 +94,7 @@ export default function Home() {
         }}
       >
         {/* Dark overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col items-center text-center py-28 min-h-[480px] justify-center">
