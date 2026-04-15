@@ -270,38 +270,41 @@ export default function Scan() {
             </div>
             <CardContent className="pt-5">
               <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
-              {activeTab === "image" && (
-                imagePreview ? (
-                  <div className="space-y-3">
-                    <img src={imagePreview} alt="Preview" className="w-full max-h-72 object-contain rounded border border-gray-200 bg-gray-50" />
-                    <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
-                      Remover imagem
-                    </Button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full border-2 border-dashed border-gray-200 rounded-lg p-16 flex flex-col items-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-10 h-10 text-gray-300" />
-                    <div className="text-center">
-                      <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
-                      <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
+              <div style={{ minHeight: "280px" }} className="flex flex-col">
+                {activeTab === "image" && (
+                  imagePreview ? (
+                    <div className="space-y-3">
+                      <img src={imagePreview} alt="Preview" className="w-full max-h-72 object-contain rounded border border-gray-200 bg-gray-50" />
+                      <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
+                        Remover imagem
+                      </Button>
                     </div>
-                  </button>
-                )
-              )}
-              {activeTab === "text" && (
-                <div className="space-y-2">
-                  <Textarea
-                    value={textDescription}
-                    onChange={(e) => setTextDescription(e.target.value)}
-                    placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
-                    className="min-h-52 text-sm"
-                  />
-                  <p className="text-xs text-gray-400">Quanto mais detalhes, mais preciso será o diagnóstico</p>
-                </div>
-              )}
+                  ) : (
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex-1 w-full border-2 border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
+                    >
+                      <Upload className="w-10 h-10 text-gray-300" />
+                      <div className="text-center">
+                        <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
+                        <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
+                      </div>
+                    </button>
+                  )
+                )}
+                {activeTab === "text" && (
+                  <div className="flex flex-col flex-1 gap-2">
+                    <Textarea
+                      value={textDescription}
+                      onChange={(e) => setTextDescription(e.target.value)}
+                      placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
+                      className="text-sm w-full resize-none flex-1"
+                      style={{ minHeight: "260px" }}
+                    />
+                    <p className="text-xs text-gray-400">Quanto mais detalhes, mais preciso será o diagnóstico</p>
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
