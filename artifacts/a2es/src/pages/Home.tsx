@@ -91,7 +91,7 @@ export default function Home() {
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
           backgroundPosition: "center 40%",
-          minHeight: "580px",
+          aspectRatio: "16/9",
         }}
       >
         {/* Vinheta radial suave — apenas para legibilidade do texto */}
@@ -101,8 +101,9 @@ export default function Home() {
         {/* Gradiente bordas superior e inferior bem suave */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20" />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
+        <div className="absolute inset-0 z-10 flex items-center justify-center">
+        <div className="w-full max-w-5xl mx-auto px-6 lg:px-8">
+          <div className="flex flex-col items-center text-center">
 
             {/* Linha verde acima do título */}
             <div className="flex items-center gap-3 mb-5">
@@ -157,6 +158,7 @@ export default function Home() {
             </div>
 
           </div>
+        </div>
         </div>
       </section>
 
