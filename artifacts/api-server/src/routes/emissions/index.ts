@@ -5,9 +5,6 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
-// Fator de Emissão do SIN — MCTI/SEEG 2023 (kg-CO₂/kWh)
-const EF_SIN = 0.0817;
-
 router.get("/emissions/realtime", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
@@ -17,11 +14,21 @@ router.get("/emissions/realtime", async (_req, res) => {
     .orderBy(equipmentTable.estimatedCo2MonthlyKg);
 
   const withCo2 = equipment.map((eq) => {
-    // C(kg-CO₂) = E(kWh) × EF(kg/kWh)
-    const E_hourly = eq.estimatedConsumptionHourlyKwh ?? eq.estimatedPowerKw ?? 0;
-    const co2Hourly = E_hourly * EF_SIN;
     const hoursPerDay = eq.hoursPerDay ?? 8;
+
+    // Fator de emissão próprio da máquina: EF (kg-CO₂/kWh) = CO₂(kg) ÷ E(kWh)
+    const co2Monthly_stored  = eq.estimatedCo2MonthlyKg ?? 0;
+    const kwhMonthly_stored  = eq.estimatedConsumptionMonthlyKwh ?? 0;
+    const EF_machine = kwhMonthly_stored > 0 ? co2Monthly_stored / kwhMonthly_stored : 0;
+
+    // E horária (kWh/h)
+    const E_hourly = eq.estimatedConsumptionHourlyKwh
+      ?? (kwhMonthly_stored > 0 ? kwhMonthly_stored / (hoursPerDay * 30) : 0);
+
+    // C(kg-CO₂) = E(kWh) × EF(kg/kWh)  →  mensal = C_hora × horas × 30
+    const co2Hourly  = E_hourly * EF_machine;
     const co2Monthly = co2Hourly * hoursPerDay * 30;
+
     return {
       id: eq.id,
       name: eq.name,
@@ -38,7 +45,7 @@ router.get("/emissions/realtime", async (_req, res) => {
       co2PerSecondKg: co2Hourly / 3600,
       hoursPerDay,
       powerKw: eq.estimatedPowerKw ?? 0,
-      emissionFactor: EF_SIN,
+      emissionFactorKgPerKwh: EF_machine,
     };
   });
 

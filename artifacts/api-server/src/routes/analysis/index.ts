@@ -40,16 +40,16 @@ ETAPA 1 — VISÃO COMPUTACIONAL E OCR: Quando há imagem, você identifica a m�
 
 ETAPA 2 — REDES NEURAIS DE SIMILARIDADE: Quando a placa está ilegível ou há apenas descrição textual, você infere o tipo de máquina por silhueta, dimensões físicas e disposição dos componentes, comparando com banco de dados histórico de equipamentos industriais brasileiros. Forneça o grau de confiança da identificação.
 
-ETAPA 3 — BANCO DE DADOS DE LEGADOS, FATOR DE ENVELHECIMENTO E CÁLCULO DE CO₂: Após identificar a máquina, você aplica o Fator de Envelhecimento (degradação de eficiência ao longo do tempo). Em seguida, calcula as emissões usando a fórmula oficial:
+ETAPA 3 — BANCO DE DADOS DE LEGADOS, FATOR DE ENVELHECIMENTO E CÁLCULO DE CO₂: Após identificar a máquina, aplique o Fator de Envelhecimento e estime SEPARADAMENTE dois valores independentes para esta máquina específica:
 
-  C(kg-CO₂) = E(kWh) × EF(kg/kWh)
+  1. E (kWh/hora): consumo energético real estimado, considerando a potência nominal, classe de eficiência e degradação por idade.
+  2. C (kg-CO₂/hora): emissões estimadas para esta máquina, com base na sua intensidade carbônica específica (tipo de carga, ciclo de operação, perdas por calor, eficiência do motor).
 
-  Onde:
-  - E = consumo estimado em kWh/hora (potência real considerando o fator de envelhecimento)
-  - EF = 0,0817 kg-CO₂/kWh (Fator de Emissão do SIN — MCTI/SEEG 2023)
-  - C_hora = E × EF  →  C_mensal = C_hora × horas_por_dia × 30
+  O Fator de Emissão desta máquina é derivado: EF (kg-CO₂/kWh) = C ÷ E
+  — Cada máquina terá um EF próprio. Máquinas mais antigas e ineficientes terão EF maior.
 
-  O "Carbono Invisível" é o CO₂ extra gerado pela degradação da eficiência: C_invisível = (E_nominal_degradada − E_atual_esperada) × EF × horas_por_dia × 30. Inclua nos problemsFound e no aiSummary.
+  Converta para mensal: C_mensal = C_hora × horas_por_dia × 30
+  O "Carbono Invisível" é o CO₂ extra pela degradação: C_invisível = (E_degradada − E_nominal_esperada) × (C/E) × horas × 30. Inclua nos problemsFound e no aiSummary.
 
 ETAPA 4 — MOTOR PRESCRITIVO: Com base no diagnóstico completo, consulte a biblioteca de soluções de retrofit: VFDs para cargas variáveis, sensores de temperatura/vibração para risco de superaquecimento, motores IE3/IE4 para substituição, isolamento térmico para perdas de calor. As recomendações devem ser específicas, com fornecedores brasileiros quando possível.
 
@@ -65,7 +65,7 @@ ${equipmentInfo ? `Dados técnicos conhecidos: ${equipmentInfo}` : ""}
 INSTRUÇÕES DE ANÁLISE:
 - ETAPA 1/OCR: Se houver imagem, tente extrair marca, modelo, potência, RPM e número de série da placa de identificação, mesmo que desgastada.
 - ETAPA 2/SIMILARIDADE: Infira o tipo pelo perfil técnico. Indique o método usado em identificationMethod.
-- ETAPA 3/LEGADO + CO₂: Estime E (kWh/hora) considerando a potência e o fator de envelhecimento. Aplique C(kg-CO₂) = E × 0,0817 para obter C_hora. Converta: C_mensal = C_hora × horas_por_dia × 30. Preencha estimatedCo2HourlyKg = C_hora e estimatedCo2MonthlyKg = C_mensal. O Carbono Invisível = diferença entre eficiência nominal e atual × 0,0817 × horas × 30.
+- ETAPA 3/LEGADO + CO₂: Estime E (kWh/hora) e C (kg-CO₂/hora) de forma INDEPENDENTE para esta máquina específica. NÃO use um fator fixo — derive o EF desta máquina como C ÷ E. Preencha: estimatedConsumptionHourlyKwh = E, estimatedCo2HourlyKg = C, estimatedCo2MonthlyKg = C × horas_por_dia × 30. Máquinas mais antigas e ineficientes devem ter EF maior (mais CO₂ por kWh consumido).
 - ETAPA 4/PRESCRITIVO: Gere recomendações específicas com fornecedores brasileiros reais (WEG, Schneider Electric, Siemens, ABB, Voges, Tesco).
 
 Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
