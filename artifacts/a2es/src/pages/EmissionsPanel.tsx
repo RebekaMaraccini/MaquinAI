@@ -253,7 +253,7 @@ export default function EmissionsPanel() {
 
   return (
     <div className="bg-[#F5F5F5] min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-5">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 space-y-5">
 
         {/* Header */}
         <div>
