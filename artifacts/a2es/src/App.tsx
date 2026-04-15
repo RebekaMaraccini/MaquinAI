@@ -10,6 +10,7 @@ import Scan from "@/pages/Scan";
 import Suggestions from "@/pages/Suggestions";
 import EquipmentList from "@/pages/EquipmentList";
 import EquipmentDetail from "@/pages/EquipmentDetail";
+import RegisterMachine from "@/pages/RegisterMachine";
 import Dashboard from "@/pages/Dashboard";
 import Chat from "@/pages/Chat";
 import Report from "@/pages/Report";
@@ -32,6 +33,7 @@ function Router() {
         <Route path="/scan" component={Scan} />
         <Route path="/suggestions" component={Suggestions} />
         <Route path="/equipment" component={EquipmentList} />
+        <Route path="/equipment/register" component={RegisterMachine} />
         <Route path="/equipment/:id" component={EquipmentDetail} />
         <Route path="/emissions" component={EmissionsPanel} />
         <Route path="/dashboard" component={Dashboard} />

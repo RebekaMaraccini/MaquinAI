@@ -4,7 +4,7 @@ import { useListEquipment } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Plus, Search, MapPin, Zap, Leaf, Factory, Hash, X } from "lucide-react";
+import { Loader2, Plus, Search, MapPin, Zap, Leaf, Factory, Hash, X, ClipboardList } from "lucide-react";
 import type { Equipment } from "@workspace/api-client-react";
 
 function EfficiencyBadge({ level }: { level?: string | null }) {
@@ -128,9 +128,18 @@ export default function EquipmentList() {
           <h1 className="text-2xl font-black text-gray-900">Acervo de Equipamentos</h1>
           <p className="text-sm text-gray-500 mt-1">Gestão inteligente dos ativos industriais</p>
         </div>
-        <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2 font-semibold">
-          <Plus className="w-4 h-4" /> Adicionar Equipamento
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => navigate("/equipment/register")}
+            className="gap-2 font-semibold border-[#007A33] text-[#007A33] hover:bg-green-50"
+          >
+            <ClipboardList className="w-4 h-4" /> Cadastrar Máquina
+          </Button>
+          <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2 font-semibold">
+            <Plus className="w-4 h-4" /> Diagnóstico IA
+          </Button>
+        </div>
       </div>
 
       {/* Barra de pesquisa e filtros */}
