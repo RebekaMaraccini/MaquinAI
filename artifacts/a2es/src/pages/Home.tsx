@@ -91,7 +91,7 @@ export default function Home() {
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
           backgroundPosition: "center 40%",
-          minHeight: "400px",
+          minHeight: "580px",
         }}
       >
         {/* Vinheta radial suave — apenas para legibilidade do texto */}
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20" />
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col items-center text-center py-10 justify-center" style={{ minHeight: "400px" }}>
+          <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
 
             {/* Linha verde acima do título */}
             <div className="flex items-center gap-3 mb-5">
@@ -161,7 +161,7 @@ export default function Home() {
       </section>
 
       {/* ── STATS BAR ── */}
-      <section className="bg-[#007A33] py-0 relative z-10" style={{ marginTop: "-80px" }}>
+      <section className="bg-[#007A33] py-0">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4">
             {stats.map(({ value, label }, i) => (
@@ -178,6 +178,33 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── SOLUTIONS ── */}
+      <section className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="mb-12">
+            <p className="text-[#00B140] text-xs font-bold uppercase tracking-widest mb-2">Soluções</p>
+            <h2 className="text-3xl font-black text-[#1A1A1A] leading-tight">
+              Uma plataforma completa para<br className="hidden md:block" />eficiência industrial
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {solutions.map(({ icon: Icon, title, description, href, cta, accent }) => (
+              <Link key={title} href={href} className="no-underline group">
+                <div className={`h-full flex flex-col p-7 border-2 border-gray-100 border-t-4 ${accent} hover:border-gray-200 hover:shadow-lg transition-all bg-white rounded-sm`}>
+                  <div className="w-11 h-11 bg-[#00B140] group-hover:bg-[#007A33] flex items-center justify-center mb-5 transition-colors rounded-md">
+                    <Icon className="w-5 h-5 text-white" />
+                  </div>
+                  <h3 className="font-bold text-[#1A1A1A] text-base mb-3">{title}</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-5 flex-1">{description}</p>
+                  <span className="flex items-center gap-1.5 text-[#00B140] text-sm font-bold group-hover:gap-3 transition-all">
+                    {cta} <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ── HOW IT WORKS ── */}
       <section className="bg-[#F8F8F8] py-20">
