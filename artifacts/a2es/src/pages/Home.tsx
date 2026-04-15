@@ -94,7 +94,7 @@ export default function Home() {
         }}
       >
         {/* Dark overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/15 to-black/30" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col items-center text-center py-28 min-h-[480px] justify-center">
@@ -104,13 +104,13 @@ export default function Home() {
               Plataforma de Eficiência Industrial com IA
             </div>
 
-            <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6 drop-shadow-lg">
+            <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>
               Transforme suas<br />
               <span className="text-[#3DCD58]">Máquinas Legadas</span><br />
               em Ativos Inteligentes
             </h1>
 
-            <p className="text-base text-white/70 leading-relaxed max-w-xl mb-10">
+            <p className="text-base text-white/90 leading-relaxed max-w-xl mb-10" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
               MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
             </p>
 
@@ -122,7 +122,7 @@ export default function Home() {
                 </button>
               </Link>
               <Link href="/dashboard" className="no-underline">
-                <button className="flex items-center gap-2 border-2 border-white/30 hover:border-white/60 text-white font-semibold px-8 py-4 text-sm transition-all bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-md">
+                <button className="flex items-center gap-2 bg-white hover:bg-gray-100 text-[#007A33] font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/20 rounded-md">
                   Ver Dashboard ESG
                 </button>
               </Link>
