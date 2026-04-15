@@ -90,57 +90,69 @@ export default function Home() {
         style={{
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
-          backgroundPosition: "center top",
+          backgroundPosition: "center 40%",
+          minHeight: "580px",
         }}
       >
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/15 to-black/30" />
+        {/* Vinheta radial — escurece no centro onde está o texto */}
+        <div className="absolute inset-0" style={{
+          background: "radial-gradient(ellipse 80% 90% at 50% 50%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 100%)",
+        }} />
+        {/* Gradiente nas bordas superior e inferior */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col items-center text-center py-28 min-h-[480px] justify-center">
+          <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
 
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-green-300 text-xs font-semibold px-3 py-1.5 mb-6 rounded-full backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-[#00B140] animate-pulse" />
-              Plataforma de Eficiência Industrial com IA
+            {/* Linha verde acima do título */}
+            <div className="flex items-center gap-3 mb-5">
+              <div className="h-px w-10 bg-[#7EE89A]/70" />
+              <div className="inline-flex items-center gap-2 bg-black/30 border border-white/15 text-green-300 text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-md">
+                <span className="w-2 h-2 rounded-full bg-[#00B140] animate-pulse" />
+                Plataforma de Eficiência Industrial com IA
+              </div>
+              <div className="h-px w-10 bg-[#7EE89A]/70" />
             </div>
 
-            <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>
-              Transforme suas<br />
-              <span className="text-[#7EE89A]">Máquinas Legadas</span><br />
-              em Ativos Inteligentes
-            </h1>
+            {/* Bloco de texto com backdrop */}
+            <div className="relative px-8 py-6 rounded-2xl" style={{ background: "rgba(0,0,0,0.18)", backdropFilter: "blur(2px)" }}>
+              <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-5" style={{ textShadow: "0 2px 16px rgba(0,0,0,0.7)" }}>
+                Transforme suas<br />
+                <span className="text-[#7EE89A]">Máquinas Legadas</span><br />
+                em Ativos Inteligentes
+              </h1>
+              <p className="text-base text-white/85 leading-relaxed max-w-xl mx-auto" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+                MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
+              </p>
+            </div>
 
-            <p className="text-base text-white/90 leading-relaxed max-w-xl mb-10" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
-              MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
               <Link href="/scan" className="no-underline">
-                <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/30 rounded-md">
+                <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/40 rounded-md">
                   Analisar Equipamento
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </Link>
               <Link href="/dashboard" className="no-underline">
-                <button className="flex items-center gap-2 bg-white hover:bg-gray-100 text-[#007A33] font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/20 rounded-md">
+                <button className="flex items-center gap-2 bg-white hover:bg-gray-100 text-[#007A33] font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/30 rounded-md">
                   Ver Dashboard ESG
                 </button>
               </Link>
             </div>
 
-            {/* Mini trust indicators */}
-            <div className="flex items-center gap-6 mt-10 pt-8 border-t border-white/10 w-full justify-center">
+            {/* Trust indicators */}
+            <div className="flex items-center gap-6 mt-10 pt-6 border-t border-white/15 w-full justify-center">
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
-                <span className="text-xs text-white/60 font-medium">Sem cadastro</span>
+                <CheckCircle className="w-4 h-4 text-[#7EE89A]" />
+                <span className="text-xs text-white/70 font-medium">Sem cadastro</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
-                <span className="text-xs text-white/60 font-medium">BNDES compatível</span>
+                <CheckCircle className="w-4 h-4 text-[#7EE89A]" />
+                <span className="text-xs text-white/70 font-medium">BNDES compatível</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
-                <span className="text-xs text-white/60 font-medium">ISO 50001</span>
+                <CheckCircle className="w-4 h-4 text-[#7EE89A]" />
+                <span className="text-xs text-white/70 font-medium">ISO 50001</span>
               </div>
             </div>
 
