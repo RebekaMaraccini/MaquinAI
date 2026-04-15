@@ -249,11 +249,8 @@ export default function Scan() {
         {/* LEFT — Input da máquina */}
         <div className="space-y-4">
           <Card>
-            <CardHeader className="pb-0">
-              <CardTitle className="text-sm text-[#333333]">Entrada da Máquina</CardTitle>
-            </CardHeader>
-            {/* Tabs dentro do card */}
-            <div className="flex border-b border-gray-200 px-6">
+            {/* Tabs no topo do card */}
+            <div className="flex border-b border-gray-200 px-6 pt-2">
               <button
                 onClick={() => setActiveTab("image")}
                 className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
