@@ -90,7 +90,7 @@ export default function Home() {
         style={{
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
-          backgroundPosition: "center 75%",
+          backgroundPosition: "center 40%",
           minHeight: "580px",
         }}
       >
