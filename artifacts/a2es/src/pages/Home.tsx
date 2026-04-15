@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, Cpu, Leaf, TrendingDown, FileText, BarChart2, MessageSquare, CheckCircle, Zap, ShieldCheck, Factory, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Cpu, FileText, BarChart2, MessageSquare, CheckCircle, Factory, ArrowUpRight } from "lucide-react";
 
 const stats = [
   { value: "até 40%", label: "Redução no Consumo Elétrico", color: "text-[#00B140]" },
@@ -86,10 +86,10 @@ export default function Home() {
       {/* ── HERO ── */}
       <section className="bg-white pt-8 pb-0 overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center min-h-[500px]">
+          <div className="flex items-center min-h-[420px]">
 
             {/* Left */}
-            <div className="py-12">
+            <div className="py-12 max-w-2xl">
               <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-[#007A33] text-xs font-semibold px-3 py-1.5 mb-6 rounded-full">
                 <span className="w-2 h-2 rounded-full bg-[#00B140] animate-pulse" />
                 Plataforma de Eficiência Industrial com IA
@@ -133,42 +133,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right — visual panel */}
-            <div className="hidden lg:flex h-full min-h-[500px] relative bg-gradient-to-br from-[#005B2A] via-[#007A33] to-[#00B140] overflow-hidden flex-col justify-between p-10 rounded-sm">
-              {/* decorative circles */}
-              <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-36 translate-x-36" />
-                <div className="absolute bottom-0 left-0 w-56 h-56 bg-white/5 rounded-full translate-y-28 -translate-x-28" />
-                <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0)", backgroundSize: "28px 28px" }} />
-              </div>
-
-              {/* Cards */}
-              <div className="relative space-y-3 flex-1 flex flex-col justify-center">
-                {[
-                  { icon: Zap,         label: "Consumo identificado",  value: "55 kW · 4.656 kWh/mês",             accent: "bg-amber-400" },
-                  { icon: Leaf,        label: "Emissão estimada",       value: "380 kg CO₂/mês",                     accent: "bg-red-400" },
-                  { icon: TrendingDown,label: "Potencial de economia",  value: "Até R$ 1.200/mês",                   accent: "bg-[#00B140]" },
-                  { icon: ShieldCheck, label: "Nível de eficiência",    value: "Ineficiente — Retrofit prioritário", accent: "bg-orange-400" },
-                ].map(({ icon: Icon, label, value, accent }) => (
-                  <div key={label} className="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/10 p-4 rounded-lg hover:bg-white/15 transition-colors">
-                    <div className={`w-8 h-8 ${accent} flex items-center justify-center shrink-0 rounded-md`}>
-                      <Icon className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-white/50 text-[10px] font-semibold uppercase tracking-wider">{label}</p>
-                      <p className="text-white font-bold text-sm mt-0.5 truncate">{value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bottom tag */}
-              <div className="relative mt-4 flex items-center gap-2">
-                <div className="flex-1 h-px bg-white/20" />
-                <span className="text-white/40 text-[10px] font-semibold uppercase tracking-widest">Gerado por IA em segundos</span>
-                <div className="flex-1 h-px bg-white/20" />
-              </div>
-            </div>
           </div>
         </div>
       </section>
