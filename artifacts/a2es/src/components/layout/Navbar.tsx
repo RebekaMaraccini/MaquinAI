@@ -64,7 +64,7 @@ export function Navbar() {
             <div className="w-px h-8 bg-gray-200 mr-6" />
             <div className="flex flex-col items-start">
               <span className="text-[8px] text-gray-400 font-semibold uppercase tracking-widest mb-1">Solução para</span>
-              <div style={{ width: "160px", height: "34px", overflow: "hidden", position: "relative" }}>
+              <div style={{ width: "210px", height: "44px", overflow: "hidden", position: "relative" }}>
                 <img
                   src={seLogo}
                   alt="Schneider Electric"
