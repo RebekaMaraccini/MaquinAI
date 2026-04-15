@@ -50,8 +50,8 @@ export function Navbar() {
                 href={href}
                 className={`px-3 py-1.5 text-sm rounded-md transition-all no-underline whitespace-nowrap ${
                   isActive(href)
-                    ? "text-[#1A1A1A] font-bold border-b-2 border-[#007A33] bg-transparent rounded-none"
-                    : "font-medium text-gray-600 hover:text-[#1A1A1A] hover:bg-gray-100"
+                    ? "text-[#00B140] font-bold border-b-2 border-[#007A33] bg-transparent rounded-none"
+                    : "font-medium text-[#1A1A1A] hover:text-[#00B140] hover:bg-gray-50"
                 }`}
               >
                 {label}
