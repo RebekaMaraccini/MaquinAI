@@ -91,7 +91,7 @@ export default function Home() {
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
           backgroundPosition: "center 40%",
-          minHeight: "580px",
+          minHeight: "400px",
         }}
       >
         {/* Vinheta radial suave — apenas para legibilidade do texto */}
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20" />
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
+          <div className="flex flex-col items-center text-center py-10 justify-center" style={{ minHeight: "400px" }}>
 
             {/* Linha verde acima do título */}
             <div className="flex items-center gap-3 mb-5">
@@ -161,7 +161,7 @@ export default function Home() {
       </section>
 
       {/* ── STATS BAR ── */}
-      <section className="bg-[#007A33] py-0">
+      <section className="bg-[#007A33] py-0 relative z-10" style={{ marginTop: "-80px" }}>
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4">
             {stats.map(({ value, label }, i) => (
