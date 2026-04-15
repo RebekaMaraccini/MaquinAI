@@ -161,17 +161,17 @@ export default function Home() {
       </section>
 
       {/* ── STATS BAR ── */}
-      <section className="bg-[#1A1A1A] py-0 border-t border-white/5">
+      <section className="bg-[#00B140] py-0">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4">
-            {stats.map(({ value, label, color }, i) => (
+            {stats.map(({ value, label }, i) => (
               <div
                 key={label}
-                className={`text-center py-10 px-6 relative ${i < 3 ? "border-r border-white/10" : ""}`}
+                className={`text-center py-10 px-6 relative ${i < 3 ? "border-r border-white/20" : ""}`}
               >
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-[#00B140]/60" />
-                <p className={`text-3xl font-black ${color} mb-1`}>{value}</p>
-                <p className="text-gray-500 text-xs font-medium uppercase tracking-wide">{label}</p>
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-white/40" />
+                <p className="text-3xl font-black text-white mb-1">{value}</p>
+                <p className="text-white/70 text-xs font-medium uppercase tracking-wide">{label}</p>
               </div>
             ))}
           </div>
