@@ -248,32 +248,33 @@ export default function Scan() {
 
         {/* LEFT — Input da máquina */}
         <div className="space-y-4">
-          {/* Tabs */}
-          <div className="flex border-b border-gray-200">
-            <button
-              onClick={() => setActiveTab("image")}
-              className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-                activeTab === "image" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Camera className="w-4 h-4" /> Foto da Máquina
-            </button>
-            <button
-              onClick={() => setActiveTab("text")}
-              className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-                activeTab === "text" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <FileText className="w-4 h-4" /> Descrição Manual
-            </button>
-          </div>
-
-          {activeTab === "image" && (
-            <Card>
-              <CardHeader><CardTitle className="text-sm text-[#333333]">Upload de Imagem</CardTitle></CardHeader>
-              <CardContent>
-                <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
-                {imagePreview ? (
+          <Card>
+            <CardHeader className="pb-0">
+              <CardTitle className="text-sm text-[#333333]">Entrada da Máquina</CardTitle>
+            </CardHeader>
+            {/* Tabs dentro do card */}
+            <div className="flex border-b border-gray-200 px-6">
+              <button
+                onClick={() => setActiveTab("image")}
+                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                  activeTab === "image" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                <Camera className="w-4 h-4" /> Foto da Máquina
+              </button>
+              <button
+                onClick={() => setActiveTab("text")}
+                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                  activeTab === "text" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                <FileText className="w-4 h-4" /> Descrição Manual
+              </button>
+            </div>
+            <CardContent className="pt-5">
+              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
+              {activeTab === "image" && (
+                imagePreview ? (
                   <div className="space-y-3">
                     <img src={imagePreview} alt="Preview" className="w-full max-h-72 object-contain rounded border border-gray-200 bg-gray-50" />
                     <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
@@ -291,25 +292,21 @@ export default function Scan() {
                       <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
                     </div>
                   </button>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {activeTab === "text" && (
-            <Card>
-              <CardHeader><CardTitle className="text-sm text-[#333333]">Descrição do Equipamento</CardTitle></CardHeader>
-              <CardContent>
-                <Textarea
-                  value={textDescription}
-                  onChange={(e) => setTextDescription(e.target.value)}
-                  placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
-                  className="min-h-52 text-sm"
-                />
-                <p className="text-xs text-gray-400 mt-2">Quanto mais detalhes, mais preciso será o diagnóstico</p>
-              </CardContent>
-            </Card>
-          )}
+                )
+              )}
+              {activeTab === "text" && (
+                <div className="space-y-2">
+                  <Textarea
+                    value={textDescription}
+                    onChange={(e) => setTextDescription(e.target.value)}
+                    placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
+                    className="min-h-52 text-sm"
+                  />
+                  <p className="text-xs text-gray-400">Quanto mais detalhes, mais preciso será o diagnóstico</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Progress */}
           {isLoading && allDisplayedSteps.length > 0 && (
