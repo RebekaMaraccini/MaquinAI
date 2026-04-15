@@ -161,7 +161,7 @@ export default function Home() {
       </section>
 
       {/* ── STATS BAR ── */}
-      <section className="bg-[#00B140] py-0">
+      <section className="bg-[#007A33] py-0">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4">
             {stats.map(({ value, label }, i) => (
