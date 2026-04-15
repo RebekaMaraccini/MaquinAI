@@ -106,7 +106,7 @@ export default function Home() {
 
             <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>
               Transforme suas<br />
-              <span className="text-[#3DCD58]">Máquinas Legadas</span><br />
+              <span className="text-[#7EE89A]">Máquinas Legadas</span><br />
               em Ativos Inteligentes
             </h1>
 
