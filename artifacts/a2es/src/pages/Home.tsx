@@ -101,7 +101,7 @@ export default function Home() {
         {/* Gradiente bordas superior e inferior bem suave */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20" />
 
-        <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
+        <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
 
             {/* Linha verde acima do título */}
