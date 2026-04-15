@@ -114,14 +114,14 @@ export default function Home() {
               <div className="h-px w-10 bg-[#7EE89A]/70" />
             </div>
 
-            {/* Bloco de texto com backdrop */}
-            <div className="relative px-8 py-6 rounded-2xl" style={{ background: "rgba(0,0,0,0.18)", backdropFilter: "blur(2px)" }}>
-              <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-5" style={{ textShadow: "0 2px 16px rgba(0,0,0,0.7)" }}>
+            {/* Bloco de texto com backdrop branco */}
+            <div className="relative px-8 py-6 rounded-2xl" style={{ background: "rgba(255,255,255,0.22)", backdropFilter: "blur(6px)" }}>
+              <h1 className="text-4xl lg:text-6xl font-black leading-[1.1] tracking-tight mb-5" style={{ color: "#1a1a1a" }}>
                 Transforme suas<br />
-                <span className="text-[#7EE89A]">Máquinas Legadas</span><br />
+                <span style={{ color: "#007A33" }}>Máquinas Legadas</span><br />
                 em Ativos Inteligentes
               </h1>
-              <p className="text-base text-white/85 leading-relaxed max-w-xl mx-auto" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+              <p className="text-base leading-relaxed max-w-xl mx-auto" style={{ color: "#2a2a2a" }}>
                 MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
               </p>
             </div>
