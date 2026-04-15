@@ -94,12 +94,12 @@ export default function Home() {
           minHeight: "580px",
         }}
       >
-        {/* Vinheta radial — escurece no centro onde está o texto */}
+        {/* Vinheta radial suave — apenas para legibilidade do texto */}
         <div className="absolute inset-0" style={{
-          background: "radial-gradient(ellipse 80% 90% at 50% 50%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 100%)",
+          background: "radial-gradient(ellipse 80% 90% at 50% 50%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.02) 100%)",
         }} />
-        {/* Gradiente nas bordas superior e inferior */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40" />
+        {/* Gradiente bordas superior e inferior bem suave */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col items-center text-center py-32 justify-center" style={{ minHeight: "580px" }}>
