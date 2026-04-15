@@ -5,6 +5,9 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
+// Fator de Emissão do SIN — MCTI/SEEG 2023 (kg-CO₂/kWh)
+const EF_SIN = 0.0817;
+
 router.get("/emissions/realtime", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
@@ -14,8 +17,11 @@ router.get("/emissions/realtime", async (_req, res) => {
     .orderBy(equipmentTable.estimatedCo2MonthlyKg);
 
   const withCo2 = equipment.map((eq) => {
-    const co2Monthly = eq.estimatedCo2MonthlyKg ?? 0;
-    const co2Hourly = co2Monthly > 0 ? co2Monthly / (30 * (eq.hoursPerDay ?? 8)) : 0;
+    // C(kg-CO₂) = E(kWh) × EF(kg/kWh)
+    const E_hourly = eq.estimatedConsumptionHourlyKwh ?? eq.estimatedPowerKw ?? 0;
+    const co2Hourly = E_hourly * EF_SIN;
+    const hoursPerDay = eq.hoursPerDay ?? 8;
+    const co2Monthly = co2Hourly * hoursPerDay * 30;
     return {
       id: eq.id,
       name: eq.name,
@@ -30,8 +36,9 @@ router.get("/emissions/realtime", async (_req, res) => {
       co2MonthlyKg: co2Monthly,
       co2HourlyKg: co2Hourly,
       co2PerSecondKg: co2Hourly / 3600,
-      hoursPerDay: eq.hoursPerDay ?? 8,
+      hoursPerDay,
       powerKw: eq.estimatedPowerKw ?? 0,
+      emissionFactor: EF_SIN,
     };
   });
 

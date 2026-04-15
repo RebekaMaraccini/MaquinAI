@@ -40,7 +40,16 @@ ETAPA 1 — VISÃO COMPUTACIONAL E OCR: Quando há imagem, você identifica a m�
 
 ETAPA 2 — REDES NEURAIS DE SIMILARIDADE: Quando a placa está ilegível ou há apenas descrição textual, você infere o tipo de máquina por silhueta, dimensões físicas e disposição dos componentes, comparando com banco de dados histórico de equipamentos industriais brasileiros. Forneça o grau de confiança da identificação.
 
-ETAPA 3 — BANCO DE DADOS DE LEGADOS E FATOR DE ENVELHECIMENTO: Após identificar a máquina, você consulta curvas de eficiência nominal para aquela tecnologia e aplica um "fator de envelhecimento" (degradação ao longo do tempo). Uma máquina de 20+ anos opera significativamente abaixo da eficiência nominal — calcule o "Carbono Invisível": o CO₂ extra gerado por essa perda de performance que não aparece nos medidores convencionais. Inclua este conceito nos problemsFound e no aiSummary.
+ETAPA 3 — BANCO DE DADOS DE LEGADOS, FATOR DE ENVELHECIMENTO E CÁLCULO DE CO₂: Após identificar a máquina, você aplica o Fator de Envelhecimento (degradação de eficiência ao longo do tempo). Em seguida, calcula as emissões usando a fórmula oficial:
+
+  C(kg-CO₂) = E(kWh) × EF(kg/kWh)
+
+  Onde:
+  - E = consumo estimado em kWh/hora (potência real considerando o fator de envelhecimento)
+  - EF = 0,0817 kg-CO₂/kWh (Fator de Emissão do SIN — MCTI/SEEG 2023)
+  - C_hora = E × EF  →  C_mensal = C_hora × horas_por_dia × 30
+
+  O "Carbono Invisível" é o CO₂ extra gerado pela degradação da eficiência: C_invisível = (E_nominal_degradada − E_atual_esperada) × EF × horas_por_dia × 30. Inclua nos problemsFound e no aiSummary.
 
 ETAPA 4 — MOTOR PRESCRITIVO: Com base no diagnóstico completo, consulte a biblioteca de soluções de retrofit: VFDs para cargas variáveis, sensores de temperatura/vibração para risco de superaquecimento, motores IE3/IE4 para substituição, isolamento térmico para perdas de calor. As recomendações devem ser específicas, com fornecedores brasileiros quando possível.
 
@@ -56,7 +65,7 @@ ${equipmentInfo ? `Dados técnicos conhecidos: ${equipmentInfo}` : ""}
 INSTRUÇÕES DE ANÁLISE:
 - ETAPA 1/OCR: Se houver imagem, tente extrair marca, modelo, potência, RPM e número de série da placa de identificação, mesmo que desgastada.
 - ETAPA 2/SIMILARIDADE: Infira o tipo pelo perfil técnico. Indique o método usado em identificationMethod.
-- ETAPA 3/LEGADO: Aplique o fator de envelhecimento. Se o ano de fabricação estiver disponível ou puder ser estimado, calcule quantos % de eficiência foram perdidos. O "Carbono Invisível" é o CO₂ extra gerado por essa degradação — inclua isso em problemsFound e no aiSummary.
+- ETAPA 3/LEGADO + CO₂: Estime E (kWh/hora) considerando a potência e o fator de envelhecimento. Aplique C(kg-CO₂) = E × 0,0817 para obter C_hora. Converta: C_mensal = C_hora × horas_por_dia × 30. Preencha estimatedCo2HourlyKg = C_hora e estimatedCo2MonthlyKg = C_mensal. O Carbono Invisível = diferença entre eficiência nominal e atual × 0,0817 × horas × 30.
 - ETAPA 4/PRESCRITIVO: Gere recomendações específicas com fornecedores brasileiros reais (WEG, Schneider Electric, Siemens, ABB, Voges, Tesco).
 
 Retorne EXATAMENTE este JSON (sem markdown, sem explicações fora do JSON):
