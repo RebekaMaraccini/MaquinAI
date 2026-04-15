@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { ArrowRight, Cpu, FileText, BarChart2, MessageSquare, CheckCircle, Factory, ArrowUpRight } from "lucide-react";
+import heroBg from "../assets/hero-bg.jpg";
 
 const stats = [
   { value: "até 40%", label: "Redução no Consumo Elétrico", color: "text-[#00B140]" },
@@ -84,52 +85,62 @@ export default function Home() {
     <div className="flex-1 flex flex-col">
 
       {/* ── HERO ── */}
-      <section className="bg-white pt-8 pb-0 overflow-hidden">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col items-center text-center py-20 min-h-[420px] justify-center">
+      <section
+        className="relative overflow-hidden"
+        style={{
+          backgroundImage: `url(${heroBg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+        }}
+      >
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/75" />
 
-            <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-[#007A33] text-xs font-semibold px-3 py-1.5 mb-6 rounded-full">
+        <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
+          <div className="flex flex-col items-center text-center py-28 min-h-[480px] justify-center">
+
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-green-300 text-xs font-semibold px-3 py-1.5 mb-6 rounded-full backdrop-blur-sm">
               <span className="w-2 h-2 rounded-full bg-[#00B140] animate-pulse" />
               Plataforma de Eficiência Industrial com IA
             </div>
 
-            <h1 className="text-4xl lg:text-6xl font-black text-[#1A1A1A] leading-[1.1] tracking-tight mb-6">
+            <h1 className="text-4xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6 drop-shadow-lg">
               Transforme suas<br />
-              <span className="text-[#00B140]">Máquinas Legadas</span><br />
+              <span className="text-[#3DCD58]">Máquinas Legadas</span><br />
               em Ativos Inteligentes
             </h1>
 
-            <p className="text-base text-gray-500 leading-relaxed max-w-xl mb-10">
+            <p className="text-base text-white/70 leading-relaxed max-w-xl mb-10">
               MaquinAI diagnostica ineficiências industriais com IA, gera planos de retrofit e relatórios prontos para financiamento BNDES — tudo em minutos.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/scan" className="no-underline">
-                <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-green-200 hover:shadow-green-300 rounded-md">
+                <button className="flex items-center gap-2 bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-8 py-4 text-sm transition-all shadow-lg shadow-black/30 rounded-md">
                   Analisar Equipamento
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </Link>
               <Link href="/dashboard" className="no-underline">
-                <button className="flex items-center gap-2 border-2 border-gray-200 hover:border-[#00B140] text-[#333333] hover:text-[#00B140] font-semibold px-8 py-4 text-sm transition-all bg-white rounded-md">
+                <button className="flex items-center gap-2 border-2 border-white/30 hover:border-white/60 text-white font-semibold px-8 py-4 text-sm transition-all bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-md">
                   Ver Dashboard ESG
                 </button>
               </Link>
             </div>
 
             {/* Mini trust indicators */}
-            <div className="flex items-center gap-6 mt-10 pt-8 border-t border-gray-100 w-full justify-center">
+            <div className="flex items-center gap-6 mt-10 pt-8 border-t border-white/10 w-full justify-center">
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#00B140]" />
-                <span className="text-xs text-gray-500 font-medium">Sem cadastro</span>
+                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
+                <span className="text-xs text-white/60 font-medium">Sem cadastro</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#00B140]" />
-                <span className="text-xs text-gray-500 font-medium">BNDES compatível</span>
+                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
+                <span className="text-xs text-white/60 font-medium">BNDES compatível</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-[#00B140]" />
-                <span className="text-xs text-gray-500 font-medium">ISO 50001</span>
+                <CheckCircle className="w-4 h-4 text-[#3DCD58]" />
+                <span className="text-xs text-white/60 font-medium">ISO 50001</span>
               </div>
             </div>
 
