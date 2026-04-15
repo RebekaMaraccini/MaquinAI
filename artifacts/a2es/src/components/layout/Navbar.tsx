@@ -1,16 +1,16 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Menu, X, Activity, BarChart2, Cpu, Factory, MessageSquare } from "lucide-react";
+import { Menu, X, Activity, BarChart2, Cpu, Factory } from "lucide-react";
+import seLogo from "/schneider-electric.png";
 
 const coreLinks = [
-  { href: "/scan",      label: "Diagnóstico IA",   icon: Cpu },
-  { href: "/equipment", label: "Acervo",            icon: Factory },
-  { href: "/emissions", label: "Monitoramento",     icon: Activity },
+  { href: "/scan",      label: "Diagnóstico IA", icon: Cpu },
+  { href: "/equipment", label: "Acervo",          icon: Factory },
+  { href: "/emissions", label: "Monitoramento",   icon: Activity },
 ];
 
 const toolLinks = [
-  { href: "/dashboard", label: "Dashboard ESG",    icon: BarChart2 },
-  { href: "/chat",      label: "Consultor IA",      icon: MessageSquare },
+  { href: "/dashboard", label: "Dashboard ESG", icon: BarChart2 },
 ];
 
 export function Navbar() {
@@ -25,33 +25,33 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center h-16 gap-6">
 
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 no-underline shrink-0">
-            <div className="flex items-center gap-0.5">
-              <div className="w-3 h-8 bg-[#00B140]" />
-              <div className="w-3 h-8 bg-[#007A33]" />
+          {/* Logo MaquinAI */}
+          <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0 group">
+            <div className="relative w-9 h-9 flex items-center justify-center bg-[#00B140] rounded-lg shadow-md shadow-green-200 group-hover:bg-[#007A33] transition-colors">
+              <div className="flex flex-col gap-0.5">
+                <div className="flex gap-0.5">
+                  <div className="w-1.5 h-1.5 bg-white rounded-sm" />
+                  <div className="w-1.5 h-1.5 bg-white/60 rounded-sm" />
+                </div>
+                <div className="flex gap-0.5">
+                  <div className="w-1.5 h-1.5 bg-white/60 rounded-sm" />
+                  <div className="w-1.5 h-1.5 bg-white rounded-sm" />
+                </div>
+              </div>
             </div>
             <div className="flex flex-col leading-none">
-              <span className="text-lg font-black text-[#333333] tracking-tight">MaquinAI</span>
-              <span className="text-[9px] text-[#007A33] font-semibold tracking-widest uppercase">IA para Energia e Sustentabilidade</span>
+              <span className="text-[17px] font-black text-[#1A1A1A] tracking-tight">MaquinAI</span>
+              <span className="text-[9px] text-[#007A33] font-bold tracking-widest uppercase">IA · Energia · Sustentabilidade</span>
             </div>
           </Link>
 
-          {/* Selo Schneider Electric */}
-          <div className="hidden md:flex items-center gap-1.5 border border-gray-200 rounded px-2.5 py-1 shrink-0">
-            <svg width="18" height="18" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="28" height="28" fill="#3DCD58"/>
-              <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
-            </svg>
-            <div className="flex flex-col leading-none">
-              <span className="text-[8px] text-gray-400 uppercase tracking-widest font-semibold">Solução para</span>
-              <span className="text-[10px] font-black text-gray-700 tracking-tight">Schneider Electric</span>
-            </div>
+          {/* Logo Schneider Electric */}
+          <div className="hidden md:flex items-center gap-2 border border-gray-200 rounded-md px-3 py-1.5 shrink-0 bg-white">
+            <img src={seLogo} alt="Schneider Electric" className="h-5 w-auto object-contain" />
           </div>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center flex-1">
-            {/* Fluxo principal */}
             <div className="flex items-center">
               {coreLinks.map(({ href, label }) => (
                 <Link
@@ -68,10 +68,8 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Separador */}
             <span className="w-px h-5 bg-gray-200 mx-3 shrink-0" />
 
-            {/* Ferramentas */}
             <div className="flex items-center">
               {toolLinks.map(({ href, label, icon: Icon }) => (
                 <Link
@@ -93,7 +91,7 @@ export function Navbar() {
           {/* CTA */}
           <div className="hidden md:flex items-center ml-auto shrink-0">
             <Link href="/scan" className="no-underline">
-              <button className="bg-[#00B140] hover:bg-[#007A33] text-white text-sm font-semibold px-5 py-2 transition-colors">
+              <button className="bg-[#00B140] hover:bg-[#007A33] text-white text-sm font-bold px-5 py-2 rounded-md transition-colors shadow-sm">
                 Analisar Máquina
               </button>
             </Link>
@@ -148,7 +146,7 @@ export function Navbar() {
           </div>
           <div className="px-4 py-3 border-t border-gray-100">
             <Link href="/scan" onClick={() => setMobileOpen(false)}>
-              <button className="w-full bg-[#00B140] text-white text-sm font-semibold py-3">
+              <button className="w-full bg-[#00B140] text-white text-sm font-bold py-3 rounded-md">
                 Analisar Máquina
               </button>
             </Link>
