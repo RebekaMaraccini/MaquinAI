@@ -241,7 +241,7 @@ export default function Home() {
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
             <div>
               <h2 className="text-2xl font-black text-white mb-2">Pronto para reduzir custos e emissões?</h2>
-              <p className="text-green-200 text-sm">Analise seu primeiro equipamento gratuitamente. Sem cadastro necessário.</p>
+              <p className="text-green-200 text-sm">Análise seu primeiro equipamento gratuitamente. Sem cadastro necessário.</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <Link href="/scan" className="no-underline">
@@ -279,7 +279,7 @@ export default function Home() {
                   <rect width="28" height="28" fill="#3DCD58"/>
                   <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
                 </svg>
-                <span className="text-[9px] text-gray-400 font-semibold">Solucao para <span className="text-white">Schneider Electric</span></span>
+                <span className="text-[9px] text-gray-400 font-semibold">Solução para <span className="text-white">Schneider Electric</span></span>
               </div>
             </div>
             {[

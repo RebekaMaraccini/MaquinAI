@@ -71,7 +71,7 @@ const confidenceConfig = {
 
 const efficiencyConfig = {
   inefficient: { label: "Alta Ineficiencia", badge: "bg-red-500 text-white",    border: "border-t-red-500" },
-  average:     { label: "Eficiencia Moderada", badge: "bg-amber-400 text-white", border: "border-t-amber-400" },
+  average:     { label: "Eficiência Moderada", badge: "bg-amber-400 text-white", border: "border-t-amber-400" },
   optimized:   { label: "Equipamento Eficiente", badge: "bg-[#00B140] text-white", border: "border-t-[#00B140]" },
 };
 
@@ -185,11 +185,11 @@ export default function Suggestions() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Sparkles className="w-4 h-4 text-[#00B140]" />
-            <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest">Analise concluida</p>
+            <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest">Análise concluida</p>
           </div>
-          <h1 className="text-2xl font-black text-gray-900">Relatorio de Diagnostico IA</h1>
+          <h1 className="text-2xl font-black text-gray-900">Relatorio de Diagnóstico IA</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Revise o que a IA identificou e confirme o tipo de equipamento para salvar o diagnostico
+            Revise o que a IA identificou e confirme o tipo de equipamento para salvar o diagnóstico
           </p>
         </div>
 
@@ -217,8 +217,8 @@ export default function Suggestions() {
                 </h2>
               )}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4">
-                <InfoTag label="Ano de Fabricacao" value={year} />
-                <InfoTag label="Potencia Estimada" value={power} />
+                <InfoTag label="Ano de Fabricação" value={year} />
+                <InfoTag label="Potência Estimada" value={power} />
                 <InfoTag label="Tensao" value={voltage} />
                 <InfoTag label="Uso Diario" value={hours} />
                 <InfoTag label="Setor" value={sector} />
@@ -275,7 +275,7 @@ export default function Suggestions() {
                   <TrendingDown className="w-4 h-4 text-blue-500" />
                 </div>
                 <p className="text-lg font-black text-gray-900">{fmt(analysis.estimatedConsumptionReductionPct, 0)}%</p>
-                <p className="text-xs text-gray-400">reducao possivel</p>
+                <p className="text-xs text-gray-400">redução possivel</p>
               </div>
             </div>
           </div>
@@ -290,9 +290,9 @@ export default function Suggestions() {
                   <Settings className="w-4 h-4 text-[#007A33]" />
                   <div>
                     <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
-                      Para Automatizar esta Maquina
+                      Para Automatizar esta Máquina
                     </p>
-                    <p className="text-xs text-gray-500">Recomendacao principal da IA</p>
+                    <p className="text-xs text-gray-500">Recomendação principal da IA</p>
                   </div>
                 </div>
                 <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${ap.badge}`}>
@@ -308,7 +308,7 @@ export default function Suggestions() {
               <div className="flex items-center gap-1.5 mb-5">
                 <Sparkles className="w-3.5 h-3.5 text-[#00B140]" />
                 <p className="text-xs text-[#007A33] font-medium">
-                  Baseado em padroes de maquinas similares analisadas pela IA
+                  Baseado em padrões de maquinas similares analisadas pela IA
                 </p>
               </div>
 
@@ -317,7 +317,7 @@ export default function Suggestions() {
                 {(analysis.estimatedConsumptionReductionPct ?? 0) > 0 && (
                   <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
                     <p className="text-2xl font-black text-[#00B140]">{fmt(analysis.estimatedConsumptionReductionPct, 0)}%</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">reducao no consumo</p>
+                    <p className="text-xs text-gray-500 mt-0.5 leading-tight">redução no consumo</p>
                   </div>
                 )}
                 {(analysis.estimatedMonthlySavingsBrl ?? 0) > 0 && (
@@ -341,11 +341,11 @@ export default function Suggestions() {
               </div>
             </div>
 
-            {/* Acoes adicionais */}
+            {/* Ações adicionais */}
             {(analysis.retrofitRecommendations?.length ?? 0) > 1 && (
               <div className="border-t border-gray-100 px-6 py-4">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-                  Outras acoes recomendadas
+                  Outras ações recomendadas
                 </p>
                 <div className="space-y-2">
                   {analysis.retrofitRecommendations!.slice(1).map((rec, i) => (
@@ -388,7 +388,7 @@ export default function Suggestions() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-gray-400" />
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Resumo Tecnico da IA</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Resumo Técnico da IA</p>
             </div>
             <div className="px-6 py-4">
               <p className="text-sm text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
@@ -400,7 +400,7 @@ export default function Suggestions() {
         {scanMode === "text" && (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirme o Tipo da Maquina</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirme o Tipo da Máquina</p>
               <p className="text-xs text-gray-500 mt-1">
                 Selecione qual opcao melhor descreve o equipamento analisado para salvar no acervo
               </p>
@@ -410,7 +410,7 @@ export default function Suggestions() {
                 <div className="flex flex-col items-center gap-3 py-8 text-gray-400">
                   <AlertTriangle className="w-8 h-8" />
                   <p className="text-sm">Nenhuma sugestao gerada. Tente com mais informacoes.</p>
-                  <Button variant="outline" size="sm" onClick={() => navigate("/scan")}>Voltar para Analise</Button>
+                  <Button variant="outline" size="sm" onClick={() => navigate("/scan")}>Voltar para Análise</Button>
                 </div>
               ) : (
                 analysis.machineSuggestions.map((suggestion, idx) => {
@@ -452,7 +452,7 @@ export default function Suggestions() {
         <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-3 flex items-start gap-2.5">
           <Sparkles className="w-4 h-4 text-[#00B140] shrink-0 mt-0.5" />
           <p className="text-xs text-[#007A33] leading-relaxed">
-            Ao confirmar, o plano completo de retrofit, recomendacoes de monitoramento IoT e o relatorio BNDES serao gerados e ficam disponiveis na ficha do equipamento.
+            Ao confirmar, o plano completo de retrofit, recomendações de monitoramento IoT e o relatorio BNDES serao gerados e ficam disponiveis na ficha do equipamento.
           </p>
         </div>
 

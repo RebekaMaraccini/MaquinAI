@@ -126,7 +126,7 @@ export default function EquipmentList() {
             <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest">Inventario</p>
           </div>
           <h1 className="text-2xl font-black text-gray-900">Acervo de Equipamentos</h1>
-          <p className="text-sm text-gray-500 mt-1">Gestao inteligente dos ativos industriais</p>
+          <p className="text-sm text-gray-500 mt-1">Gestão inteligente dos ativos industriais</p>
         </div>
         <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white gap-2 font-semibold">
           <Plus className="w-4 h-4" /> Adicionar Equipamento
@@ -141,7 +141,7 @@ export default function EquipmentList() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome, codigo (ex: PRO-MOT-0001), setor, tipo, marca, localizacao..."
+            placeholder="Buscar por nome, codigo (ex: PRO-MOT-0001), setor, tipo, marca, localização..."
             className="pl-9 pr-8 text-sm font-mono placeholder:font-sans"
           />
           {search && (
@@ -159,12 +159,12 @@ export default function EquipmentList() {
           <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Filtrar por:</p>
           <Select value={efficiency} onValueChange={setEfficiency}>
             <SelectTrigger className="w-44 h-8 text-xs">
-              <SelectValue placeholder="Eficiencia" />
+              <SelectValue placeholder="Eficiência" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos os niveis</SelectItem>
               <SelectItem value="inefficient">Ineficiente</SelectItem>
-              <SelectItem value="average">Eficiencia Media</SelectItem>
+              <SelectItem value="average">Eficiência Media</SelectItem>
               <SelectItem value="optimized">Otimizado</SelectItem>
             </SelectContent>
           </Select>
@@ -183,7 +183,7 @@ export default function EquipmentList() {
         <div className="flex items-start gap-2 p-2.5 bg-green-50 border border-green-100 rounded-lg">
           <Hash className="w-3.5 h-3.5 text-[#00B140] mt-0.5 shrink-0" />
           <p className="text-xs text-[#007A33] leading-relaxed">
-            <strong>Codigo logistico:</strong> cada maquina tem um codigo unico no formato{" "}
+            <strong>Codigo logistico:</strong> cada máquina tem um codigo unico no formato{" "}
             <span className="font-mono font-bold">SETOR-TIPO-XXXX</span>{" "}
             (ex: <span className="font-mono">PRO-MOT-0001</span>). Busque por qualquer parte do codigo, setor ou tipo de equipamento.
           </p>
@@ -204,7 +204,7 @@ export default function EquipmentList() {
             <p className="text-sm mt-1">
               {hasFilters
                 ? "Tente outros termos ou limpe os filtros"
-                : "Escaneie sua primeira maquina para comecar"}
+                : "Escaneie sua primeira máquina para comecar"}
             </p>
           </div>
           {hasFilters ? (
@@ -213,7 +213,7 @@ export default function EquipmentList() {
             </Button>
           ) : (
             <Button onClick={() => navigate("/scan")} className="bg-[#00B140] hover:bg-[#007A33] text-white mt-2">
-              Escanear Maquina
+              Escanear Máquina
             </Button>
           )}
         </div>

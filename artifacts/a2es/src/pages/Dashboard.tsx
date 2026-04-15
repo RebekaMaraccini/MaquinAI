@@ -143,11 +143,11 @@ export default function Dashboard() {
                 MaquinAI — IA para Energia e Sustentabilidade
               </p>
               <h1 className="text-2xl md:text-3xl font-black text-white leading-tight">
-                Inventario de Emissoes de Gases de Efeito Estufa (GEE)
+                Inventario de Emissões de Gases de Efeito Estufa (GEE)
               </h1>
               <p className="text-green-200 text-xs mt-2 max-w-lg leading-relaxed">
-                Diagnostico em tempo real do parque industrial. Calculado automaticamente pela IA com base nos laudos
-                tecnicos e analises de eficiencia energetica dos equipamentos cadastrados.
+                Diagnóstico em tempo real do parque industrial. Calculado automaticamente pela IA com base nos laudos
+                técnicos e analises de eficiência energética dos equipamentos cadastrados.
               </p>
             </div>
             <div className="flex md:flex-col items-end gap-1 shrink-0">
@@ -160,8 +160,8 @@ export default function Dashboard() {
           {/* KPI strip inside banner */}
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: "Emissao anual estimada", value: coTotalTon, unit: "tCO₂/ano", highlight: true },
-              { label: "Potencial de reducao",   value: coReductionTon, unit: "tCO₂/ano reduz.", highlight: false },
+              { label: "Emissão anual estimada", value: coTotalTon, unit: "tCO₂/ano", highlight: true },
+              { label: "Potencial de redução",   value: coReductionTon, unit: "tCO₂/ano reduz.", highlight: false },
               { label: "Consumo mensal",          value: summary?.totalConsumptionMonthlyKwh, unit: "kWh/mes", highlight: false },
               { label: "Economia identificada",   value: summary?.totalPotentialSavingsBrl,   unit: "R$/mes", highlight: false },
             ].map(({ label, value, unit, highlight }) => (
@@ -180,11 +180,11 @@ export default function Dashboard() {
       {/* ── Conteudo ── */}
       <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 space-y-4">
 
-        {/* Fila 1: Distribuicao + Emissoes por Escopo */}
+        {/* Fila 1: Distribuicao + Emissões por Escopo */}
         <div className="grid md:grid-cols-3 gap-4">
 
-          {/* Distribuicao de eficiencia */}
-          <Panel header="Distribuicao de Eficiencia dos Ativos" className="md:col-span-1">
+          {/* Distribuicao de eficiência */}
+          <Panel header="Distribuicao de Eficiência dos Ativos" className="md:col-span-1">
             {efficiencyData.length === 0 ? (
               <p className="text-sm text-gray-400 py-6 text-center">Nenhum dado disponivel</p>
             ) : (
@@ -244,7 +244,7 @@ export default function Dashboard() {
           </Panel>
         </div>
 
-        {/* Fila 2: CO2 tendencia + Consumo energetico */}
+        {/* Fila 2: CO2 tendencia + Consumo energético */}
         <div className="grid md:grid-cols-2 gap-4">
           <Panel header="Tendencia de CO₂ — Ultimos 6 Meses (kg/mes)">
             {!esgMetrics?.length ? (
@@ -273,7 +273,7 @@ export default function Dashboard() {
             )}
           </Panel>
 
-          <Panel header="Consumo Energetico Mensal (kWh)">
+          <Panel header="Consumo Energético Mensal (kWh)">
             {!esgMetrics?.length ? (
               <p className="text-sm text-gray-400 py-6 text-center">Sem dados</p>
             ) : (
@@ -297,7 +297,7 @@ export default function Dashboard() {
 
         {/* Fila 3: Prioridades de retrofit */}
         {priorities && priorities.length > 0 && (
-          <Panel header="Indices de Prioridade para Retrofit e Descarbonizacao">
+          <Panel header="Indices de Prioridade para Retrofit e Descarbonização">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
@@ -349,7 +349,7 @@ export default function Dashboard() {
         )}
 
         <p className="text-[10px] text-gray-400 text-center pb-2">
-          MaquinAI — Plataforma de Descarbonizacao Industrial para PMEs Brasileiras · Dados calculados via IA com base nos laudos tecnicos cadastrados
+          MaquinAI — Plataforma de Descarbonização Industrial para PMEs Brasileiras · Dados calculados via IA com base nos laudos técnicos cadastrados
         </p>
       </div>
     </div>

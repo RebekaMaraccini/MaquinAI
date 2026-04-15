@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Menu, X, Activity, BarChart2, Cpu, Factory, MessageSquare } from "lucide-react";
 
 const coreLinks = [
-  { href: "/scan",      label: "Diagnostico IA",   icon: Cpu },
+  { href: "/scan",      label: "Diagnóstico IA",   icon: Cpu },
   { href: "/equipment", label: "Acervo",            icon: Factory },
   { href: "/emissions", label: "Monitoramento",     icon: Activity },
 ];
@@ -44,7 +44,7 @@ export function Navbar() {
               <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
             </svg>
             <div className="flex flex-col leading-none">
-              <span className="text-[8px] text-gray-400 uppercase tracking-widest font-semibold">Solucao para</span>
+              <span className="text-[8px] text-gray-400 uppercase tracking-widest font-semibold">Solução para</span>
               <span className="text-[10px] font-black text-gray-700 tracking-tight">Schneider Electric</span>
             </div>
           </div>
@@ -94,7 +94,7 @@ export function Navbar() {
           <div className="hidden md:flex items-center ml-auto shrink-0">
             <Link href="/scan" className="no-underline">
               <button className="bg-[#00B140] hover:bg-[#007A33] text-white text-sm font-semibold px-5 py-2 transition-colors">
-                Analisar Maquina
+                Analisar Máquina
               </button>
             </Link>
           </div>
@@ -149,7 +149,7 @@ export function Navbar() {
           <div className="px-4 py-3 border-t border-gray-100">
             <Link href="/scan" onClick={() => setMobileOpen(false)}>
               <button className="w-full bg-[#00B140] text-white text-sm font-semibold py-3">
-                Analisar Maquina
+                Analisar Máquina
               </button>
             </Link>
           </div>

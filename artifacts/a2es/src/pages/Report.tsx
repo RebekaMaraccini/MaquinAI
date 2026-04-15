@@ -126,7 +126,7 @@ export default function Report() {
                   <rect width="28" height="28" fill="#3DCD58"/>
                   <text x="14" y="20" fontSize="13" fontWeight="900" fill="white" textAnchor="middle" fontFamily="Arial, sans-serif">SE</text>
                 </svg>
-                <span className="text-[9px] text-green-200 font-semibold tracking-wide">Solucao para <span className="text-white font-bold">Schneider Electric</span></span>
+                <span className="text-[9px] text-green-200 font-semibold tracking-wide">Solução para <span className="text-white font-bold">Schneider Electric</span></span>
               </div>
             </div>
           </div>
@@ -149,17 +149,17 @@ export default function Report() {
             </div>
           )}
 
-          {/* ── SECOES NOVAS: Diagnostico, CO2 e Plano de Retrofit ── */}
+          {/* ── SECOES NOVAS: Diagnóstico, CO2 e Plano de Retrofit ── */}
 
-          {/* Diagnostico da Maquina */}
+          {/* Diagnóstico da Máquina */}
           {(report as typeof report & { machineDiagnosis?: string }).machineDiagnosis && (
             <Card className="border-t-4 border-t-[#005B2A]">
               <div className="px-6 py-4 bg-[#005B2A] rounded-t-[calc(0.5rem-1px)]">
                 <div className="flex items-center gap-2">
                   <Cpu className="w-5 h-5 text-green-300" />
                   <div>
-                    <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">Laudo Tecnico</p>
-                    <p className="text-sm font-bold text-white">Diagnostico da Maquina</p>
+                    <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">Laudo Técnico</p>
+                    <p className="text-sm font-bold text-white">Diagnóstico da Máquina</p>
                   </div>
                 </div>
               </div>
@@ -177,10 +177,10 @@ export default function Report() {
               <div className="px-6 py-4 border-b border-gray-100">
                 <div className="flex items-center gap-2 mb-2">
                   <FlaskConical className="w-5 h-5 text-[#00B140]" />
-                  <p className="text-sm font-bold text-gray-800">Estimativa de Reducao de CO₂</p>
+                  <p className="text-sm font-bold text-gray-800">Estimativa de Redução de CO₂</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">Fator de Emissao SIN/MCTI</span>
+                  <span className="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">Fator de Emissão SIN/MCTI</span>
                   <span className="text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-full">Normas INMETRO</span>
                   <span className="text-xs font-bold bg-green-50 text-[#007A33] border border-green-200 px-2 py-0.5 rounded-full">Inventario Nacional MCTI</span>
                 </div>
@@ -211,7 +211,7 @@ export default function Report() {
             </Card>
           )}
 
-          {/* Report Sections — demais secoes tecnicas */}
+          {/* Report Sections — demais secoes técnicas */}
           <Card>
             <CardContent className="pt-6 space-y-8 divide-y divide-gray-100">
               <ReportSection
@@ -253,7 +253,7 @@ export default function Report() {
                 <div className="pt-6">
                   <ReportSection
                     icon={<FileText className="w-4 h-4 text-[#007A33]" />}
-                    title="6. Justificativa Tecnica e Economica"
+                    title="6. Justificativa Técnica e Economica"
                     content={report.technicalJustification}
                   />
                 </div>

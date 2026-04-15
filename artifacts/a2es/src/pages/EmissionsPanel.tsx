@@ -215,7 +215,7 @@ export default function EmissionsPanel() {
       <div className="bg-[#F5F5F5] min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Activity className="w-8 h-8 text-[#00B140] mx-auto animate-pulse mb-3" />
-          <p className="text-sm text-gray-500">Carregando dados de emissao...</p>
+          <p className="text-sm text-gray-500">Carregando dados de emissão...</p>
         </div>
       </div>
     );
@@ -238,10 +238,10 @@ export default function EmissionsPanel() {
         <div className="text-center max-w-sm px-4">
           <Leaf className="w-10 h-10 text-gray-300 mx-auto mb-4" />
           <h2 className="text-lg font-bold text-gray-700 mb-2">Nenhum equipamento cadastrado</h2>
-          <p className="text-sm text-gray-400 mb-6">Cadastre maquinas pelo Diagnostico IA para monitorar as emissoes em tempo real.</p>
+          <p className="text-sm text-gray-400 mb-6">Cadastre maquinas pelo Diagnóstico IA para monitorar as emissões em tempo real.</p>
           <Link href="/scan">
             <button className="bg-[#00B140] hover:bg-[#007A33] text-white text-sm font-semibold px-6 py-2.5 transition-colors">
-              Analisar Maquina
+              Analisar Máquina
             </button>
           </Link>
         </div>
@@ -261,7 +261,7 @@ export default function EmissionsPanel() {
             <PulseDot />
             <p className="text-xs font-bold text-red-500 uppercase tracking-widest">Ao vivo</p>
           </div>
-          <h1 className="text-2xl font-black text-gray-900">Emissoes em Tempo Real</h1>
+          <h1 className="text-2xl font-black text-gray-900">Emissões em Tempo Real</h1>
           <p className="text-sm text-gray-500 mt-1">
             Monitoramento de CO₂ por setor, sede e maquinario — acumulado desde meia-noite de hoje
           </p>
@@ -277,7 +277,7 @@ export default function EmissionsPanel() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400" />
                 </span>
-                Emissao em Tempo Real — Hoje
+                Emissão em Tempo Real — Hoje
               </p>
               <div className="text-4xl md:text-5xl font-black text-white tabular-nums tracking-tight">
                 <LiveCounter co2PerSecond={data.totalCo2PerSecondKg} initialKg={totalToday} />
@@ -307,7 +307,7 @@ export default function EmissionsPanel() {
               <p className="text-white font-bold text-sm">{(data.totalCo2AnnualTons).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ton CO₂</p>
             </div>
             <div>
-              <p className="text-green-300 text-xs">Maquinas monitoradas</p>
+              <p className="text-green-300 text-xs">Máquinas monitoradas</p>
               <p className="text-white font-bold text-sm">{data.equipmentCount} ativas</p>
             </div>
           </div>
@@ -320,7 +320,7 @@ export default function EmissionsPanel() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
               <Factory className="w-4 h-4 text-gray-400" />
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Emissao por Setor</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Emissão por Setor</p>
             </div>
             <div className="px-5 py-4 space-y-3.5">
               {data.bySector.length === 0 && <p className="text-xs text-gray-400">Sem dados por setor</p>}
@@ -350,7 +350,7 @@ export default function EmissionsPanel() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-gray-400" />
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Emissao por Sede / Local</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Emissão por Sede / Local</p>
             </div>
             <div className="px-5 py-4 space-y-3.5">
               {data.byLocation.length === 0 && <p className="text-xs text-gray-400">Sem dados por local</p>}
@@ -381,7 +381,7 @@ export default function EmissionsPanel() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Cpu className="w-4 h-4 text-gray-400" />
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Maquinario — Emissao por Equipamento</p>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Maquinário — Emissão por Equipamento</p>
           </div>
           <div className="space-y-3">
             {data.equipment.map((eq) => {

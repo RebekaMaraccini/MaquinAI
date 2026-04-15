@@ -34,8 +34,8 @@ const statusConfig: Record<EffLevel, {
   Icon: typeof AlertTriangle;
 }> = {
   inefficient: {
-    label: "Alto Potencial de Descarbonizacao",
-    sublabel: "Esta maquina contribui significativamente para as emissoes de carbono do processo produtivo — acao imediata recomendada",
+    label: "Alto Potencial de Descarbonização",
+    sublabel: "Esta máquina contribui significativamente para as emissões de carbono do processo produtivo — ação imediata recomendada",
     topBorder: "border-t-red-500",
     badgeBg: "bg-red-500",
     badgeText: "text-white",
@@ -45,8 +45,8 @@ const statusConfig: Record<EffLevel, {
     Icon: AlertTriangle,
   },
   average: {
-    label: "Potencial de Descarbonizacao Moderado",
-    sublabel: "Baseado em padroes industriais, este equipamento apresenta potencial relevante de reducao de emissoes",
+    label: "Potencial de Descarbonização Moderado",
+    sublabel: "Baseado em padrões industriais, este equipamento apresenta potencial relevante de redução de emissões",
     topBorder: "border-t-amber-400",
     badgeBg: "bg-amber-400",
     badgeText: "text-white",
@@ -56,7 +56,7 @@ const statusConfig: Record<EffLevel, {
     Icon: TrendingDown,
   },
   optimized: {
-    label: "Equipamento com Baixa Emissao",
+    label: "Equipamento com Baixa Emissão",
     sublabel: "Este equipamento esta operando com bom desempenho ambiental dentro dos parametros atuais",
     topBorder: "border-t-[#00B140]",
     badgeBg: "bg-[#00B140]",
@@ -185,14 +185,14 @@ export default function EquipmentDetail() {
     ["Tipo",                    equipment.type],
     ["Marca",                   equipment.brand],
     ["Modelo",                  equipment.model],
-    ["Ano de Fabricacao",       equipment.yearManufactured],
+    ["Ano de Fabricação",       equipment.yearManufactured],
     ["Tensao",                  equipment.voltage],
     ["Corrente",                equipment.current],
-    ["Potencia",                equipment.power],
+    ["Potência",                equipment.power],
     ["Horas de Uso/Dia",        equipment.hoursPerDay  ? `${equipment.hoursPerDay}h`     : null],
-    ["Dias de Operacao/Semana", equipment.daysPerWeek  ? `${equipment.daysPerWeek} dias` : null],
+    ["Dias de Operação/Semana", equipment.daysPerWeek  ? `${equipment.daysPerWeek} dias` : null],
     ["Setor",                   equipment.sector],
-    ["Localizacao",             equipment.location],
+    ["Localização",             equipment.location],
     ["Condicao Aparente",       equipment.apparentCondition],
     ["Ruido Anormal",           equipment.noiseObserved     ? "Sim" : null],
     ["Aquecimento Excessivo",   equipment.heatingObserved   ? "Sim" : null],
@@ -223,7 +223,7 @@ export default function EquipmentDetail() {
                   </p>
                 )}
                 <h1 className="text-2xl font-black text-gray-900 leading-tight">{equipment.name}</h1>
-                {/* Linha de identificacao: marca · modelo · ano */}
+                {/* Linha de identificação: marca · modelo · ano */}
                 <div className="flex items-center flex-wrap gap-2 mt-1.5">
                   {equipment.brand && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
@@ -344,14 +344,14 @@ export default function EquipmentDetail() {
                   <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">
                     Impacto de Carbono
                   </p>
-                  <p className="text-xs text-green-400">Emissoes atuais e potencial de descarbonizacao</p>
+                  <p className="text-xs text-green-400">Emissões atuais e potencial de descarbonização</p>
                 </div>
               </div>
             </div>
 
             <div className="px-6 pt-6 pb-5">
-              {/* Frase principal — emissao em destaque absoluto */}
-              <p className="text-sm text-gray-500 mb-1">Esta maquina emite</p>
+              {/* Frase principal — emissão em destaque absoluto */}
+              <p className="text-sm text-gray-500 mb-1">Esta máquina emite</p>
               <p className="text-5xl md:text-6xl font-black text-gray-900 leading-none">
                 {fmt(co2Monthly, 0)}
               </p>
@@ -360,27 +360,27 @@ export default function EquipmentDetail() {
                 gerados mensalmente no processo produtivo
               </p>
 
-              {/* Grid de reducao — % em destaque, depois mensal, depois anual */}
+              {/* Grid de redução — % em destaque, depois mensal, depois anual */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                 {reductionPct > 0 && (
                   <div className="rounded-xl bg-green-50 border-2 border-green-300 px-4 py-4 text-center">
                     <p className="text-3xl font-black text-[#007A33]">{fmt(reductionPct, 0)}%</p>
-                    <p className="text-xs font-bold text-[#007A33] mt-1">potencial de reducao</p>
-                    <p className="text-xs text-gray-400 mt-0.5">das emissoes totais</p>
+                    <p className="text-xs font-bold text-[#007A33] mt-1">potencial de redução</p>
+                    <p className="text-xs text-gray-400 mt-0.5">das emissões totais</p>
                   </div>
                 )}
                 {co2Saving > 0 && (
                   <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-4 text-center">
                     <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
                     <p className="text-xs font-semibold text-[#007A33] mt-1">kg CO₂ por mes</p>
-                    <p className="text-xs text-gray-400 mt-0.5">reducao mensal possivel</p>
+                    <p className="text-xs text-gray-400 mt-0.5">redução mensal possivel</p>
                   </div>
                 )}
                 {co2AnnualTons > 0 && (
                   <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-4 text-center">
                     <p className="text-2xl font-black text-[#00B140]">{fmt(co2AnnualTons, 1)}</p>
                     <p className="text-xs font-semibold text-[#007A33] mt-1">toneladas CO₂/ano</p>
-                    <p className="text-xs text-gray-400 mt-0.5">reducao anual estimada</p>
+                    <p className="text-xs text-gray-400 mt-0.5">redução anual estimada</p>
                   </div>
                 )}
               </div>
@@ -389,7 +389,7 @@ export default function EquipmentDetail() {
               <div className="flex items-start gap-2.5 p-4 bg-[#005B2A] rounded-xl">
                 <Leaf className="w-4 h-4 text-green-300 mt-0.5 shrink-0" />
                 <p className="text-sm text-green-100 leading-relaxed font-medium">
-                  Esta maquina apresenta alto potencial de descarbonizacao. Com as acoes corretas,
+                  Esta máquina apresenta alto potencial de descarbonização. Com as ações corretas,
                   e possivel eliminar <strong className="text-white">{fmt(co2Saving, 0)} kg de CO₂</strong> por mes
                   — equivalente a <strong className="text-white">{fmt(co2AnnualTons, 1)} toneladas por ano</strong>.
                 </p>
@@ -405,18 +405,18 @@ export default function EquipmentDetail() {
               <Target className="w-5 h-5 text-[#007A33] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest leading-none mb-0.5">
-                  Acao Recomendada para Descarbonizacao
+                  Ação Recomendada para Descarbonização
                 </p>
-                <p className="text-xs text-gray-500">Analise com IA necessaria para gerar plano de reducao de CO₂</p>
+                <p className="text-xs text-gray-500">Análise com IA necessaria para gerar plano de redução de CO₂</p>
               </div>
             </div>
             <div className="px-6 py-6 text-center">
               <div className="w-14 h-14 rounded-full bg-green-50 border-2 border-green-200 flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-7 h-7 text-[#00B140]" />
               </div>
-              <p className="text-base font-black text-gray-800 mb-1">Nenhuma analise de IA disponivel</p>
+              <p className="text-base font-black text-gray-800 mb-1">Nenhuma análise de IA disponivel</p>
               <p className="text-sm text-gray-500 mb-5 max-w-xs mx-auto leading-relaxed">
-                Realize uma analise com a IA para obter recomendacoes de reducao de emissoes, plano de descarbonizacao e estimativa de impacto ambiental.
+                Realize uma análise com a IA para obter recomendações de redução de emissões, plano de descarbonização e estimativa de impacto ambiental.
               </p>
               <Button
                 onClick={() => navigate("/")}
@@ -435,23 +435,23 @@ export default function EquipmentDetail() {
               <Target className="w-5 h-5 text-amber-600 shrink-0" />
               <div>
                 <p className="text-xs font-bold text-amber-700 uppercase tracking-widest leading-none mb-0.5">
-                  Acao Recomendada para Descarbonizacao
+                  Ação Recomendada para Descarbonização
                 </p>
-                <p className="text-xs text-gray-500">Analise realizada, recomendacoes nao geradas</p>
+                <p className="text-xs text-gray-500">Análise realizada, recomendações nao geradas</p>
               </div>
             </div>
             <div className="px-6 py-5 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-bold text-gray-800 mb-1">Plano de descarbonizacao nao disponivel nesta analise</p>
+                <p className="text-sm font-bold text-gray-800 mb-1">Plano de descarbonização nao disponivel nesta análise</p>
                 <p className="text-sm text-gray-500 mb-4">
-                  Esta analise nao gerou sugestoes de reducao de emissoes. Realize uma nova analise para obter um plano detalhado.
+                  Esta análise nao gerou sugestoes de redução de emissões. Realize uma nova análise para obter um plano detalhado.
                 </p>
                 <Button
                   onClick={() => navigate("/")}
                   className="bg-[#00B140] hover:bg-[#007A33] text-white font-bold px-5 h-9 rounded-lg gap-2 text-sm"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Nova Analise
+                  <Sparkles className="w-3.5 h-3.5" /> Nova Análise
                 </Button>
               </div>
             </div>
@@ -467,9 +467,9 @@ export default function EquipmentDetail() {
                   <Target className="w-5 h-5 text-green-300" />
                   <div>
                     <p className="text-xs font-bold text-green-200 uppercase tracking-widest leading-none mb-0.5">
-                      Acao Recomendada para Descarbonizacao
+                      Ação Recomendada para Descarbonização
                     </p>
-                    <p className="text-xs text-green-400">O que deve ser feito para reduzir as emissoes de CO₂</p>
+                    <p className="text-xs text-green-400">O que deve ser feito para reduzir as emissões de CO₂</p>
                   </div>
                 </div>
                 <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${ap.badge}`}>
@@ -483,7 +483,7 @@ export default function EquipmentDetail() {
               <div className="mx-6 mt-5 flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                 <p className="text-xs text-red-700 font-medium leading-relaxed">
-                  Recomendamos intervencao imediata para reduzir emissoes continuas e o impacto ambiental acumulado deste equipamento.
+                  Recomendamos intervenção imediata para reduzir emissões continuas e o impacto ambiental acumulado deste equipamento.
                 </p>
               </div>
             )}
@@ -506,15 +506,15 @@ export default function EquipmentDetail() {
                   {reductionPct > 0 && (
                     <div className="bg-green-50 rounded-xl p-4 text-center border-2 border-green-300">
                       <p className="text-3xl font-black text-[#007A33]">{fmt(reductionPct, 0)}%</p>
-                      <p className="text-xs font-bold text-[#007A33] mt-1">reducao de emissoes</p>
-                      <p className="text-xs text-gray-400 mt-0.5">descarbonizacao</p>
+                      <p className="text-xs font-bold text-[#007A33] mt-1">redução de emissões</p>
+                      <p className="text-xs text-gray-400 mt-0.5">descarbonização</p>
                     </div>
                   )}
                   {co2Saving > 0 && (
                     <div className="bg-green-50 rounded-xl p-4 text-center border border-green-200">
                       <p className="text-2xl font-black text-[#00B140]">-{fmt(co2Saving, 0)}</p>
                       <p className="text-xs font-semibold text-[#007A33] mt-1">kg CO₂/mes</p>
-                      <p className="text-xs text-gray-400 mt-0.5">reducao mensal</p>
+                      <p className="text-xs text-gray-400 mt-0.5">redução mensal</p>
                     </div>
                   )}
                   {co2AnnualTons > 0 && (
@@ -552,12 +552,12 @@ export default function EquipmentDetail() {
               </div>
             </div>
 
-            {/* Acoes adicionais de descarbonizacao */}
+            {/* Ações adicionais de descarbonização */}
             {otherRecs.length > 0 && (
               <div className="border-t border-gray-100">
                 <div className="px-6 py-3 bg-gray-50">
                   <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                    Acoes adicionais de descarbonizacao
+                    Ações adicionais de descarbonização
                   </p>
                 </div>
                 <div className="divide-y divide-gray-50">
@@ -593,7 +593,7 @@ export default function EquipmentDetail() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#00B140]" />
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Como a IA chegou a este diagnostico</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Como a IA chegou a este diagnóstico</p>
             </div>
             <div className="divide-y divide-gray-50">
 
@@ -606,8 +606,8 @@ export default function EquipmentDetail() {
                   <p className="text-xs font-bold text-gray-700 mb-0.5">Visao Computacional e OCR</p>
                   <p className="text-xs text-gray-500 leading-relaxed">
                     {analysis.identifiedBrand || analysis.identifiedModel
-                      ? `Marca e modelo extraidos${(analysis as unknown as {identificationMethod?: string}).identificationMethod ? ` por ${(analysis as unknown as {identificationMethod?: string}).identificationMethod}` : " via leitura da placa de identificacao"}. Identificado: ${[analysis.identifiedBrand, analysis.identifiedModel].filter(Boolean).join(" ")}.`
-                      : "A IA analisou a imagem e dados textuais buscando placa de identificacao, silhueta e componentes visiveis do equipamento."}
+                      ? `Marca e modelo extraidos${(analysis as unknown as {identificationMethod?: string}).identificationMethod ? ` por ${(analysis as unknown as {identificationMethod?: string}).identificationMethod}` : " via leitura da placa de identificação"}. Identificado: ${[analysis.identifiedBrand, analysis.identifiedModel].filter(Boolean).join(" ")}.`
+                      : "A IA analisou a imagem e dados textuais buscando placa de identificação, silhueta e componentes visiveis do equipamento."}
                   </p>
                 </div>
               </div>
@@ -620,7 +620,7 @@ export default function EquipmentDetail() {
                 <div className="flex-1">
                   <p className="text-xs font-bold text-gray-700 mb-0.5">Redes Neurais de Similaridade</p>
                   <p className="text-xs text-gray-500 leading-relaxed">
-                    Perfil de consumo e caracteristicas tecnicas comparados com banco de dados historico de equipamentos industriais brasileiros.
+                    Perfil de consumo e caracteristicas técnicas comparados com banco de dados historico de equipamentos industriais brasileiros.
                     {analysis.identifiedType ? ` Tipo confirmado: ${analysis.identifiedType}.` : ""}
                   </p>
                 </div>
@@ -634,7 +634,7 @@ export default function EquipmentDetail() {
                 <div className="flex-1">
                   <p className="text-xs font-bold text-gray-700 mb-0.5">Banco de Legados + Fator de Envelhecimento</p>
                   <p className="text-xs text-gray-500 leading-relaxed">
-                    Curvas de eficiencia nominal foram cruzadas com o tempo de operacao para calcular o <span className="font-semibold text-gray-700">Carbono Invisivel</span> — o CO₂ extra gerado pela degradacao da maquina que nao aparece nos medidores convencionais.
+                    Curvas de eficiência nominal foram cruzadas com o tempo de operação para calcular o <span className="font-semibold text-gray-700">Carbono Invisivel</span> — o CO₂ extra gerado pela degradação da máquina que nao aparece nos medidores convencionais.
                   </p>
                 </div>
               </div>
@@ -647,18 +647,18 @@ export default function EquipmentDetail() {
                 <div className="flex-1">
                   <p className="text-xs font-bold text-gray-700 mb-0.5">Motor Prescritivo de Retrofit</p>
                   <p className="text-xs text-gray-500 leading-relaxed">
-                    Biblioteca de solucoes de descarbonizacao consultada: inversores de frequencia para cargas variaveis, motores IE3/IE4 para substituicao, sensores de temperatura/vibracao para risco de superaquecimento.
-                    {topRec ? ` Acao principal recomendada: ${topRec.item}.` : ""}
+                    Biblioteca de solucoes de descarbonização consultada: inversores de frequencia para cargas variaveis, motores IE3/IE4 para substituicao, sensores de temperatura/vibracao para risco de superaquecimento.
+                    {topRec ? ` Ação principal recomendada: ${topRec.item}.` : ""}
                   </p>
                 </div>
               </div>
 
             </div>
 
-            {/* Diagnostico resumido da IA */}
+            {/* Diagnóstico resumido da IA */}
             {analysis.aiSummary && (
               <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
-                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnostico da IA</p>
+                <p className="text-xs font-bold text-[#007A33] uppercase tracking-widest mb-2">Diagnóstico da IA</p>
                 <p className="text-xs text-gray-600 leading-relaxed">{analysis.aiSummary}</p>
               </div>
             )}
@@ -710,7 +710,7 @@ export default function EquipmentDetail() {
                 <p className="text-xs font-bold text-blue-700 uppercase tracking-widest leading-none mb-0.5">
                   Monitoramento IoT em Tempo Real
                 </p>
-                <p className="text-xs text-blue-500">Sensores e dispositivos para rastrear emissoes de CO₂ continuamente</p>
+                <p className="text-xs text-blue-500">Sensores e dispositivos para rastrear emissões de CO₂ continuamente</p>
               </div>
             </div>
             <div className="divide-y divide-gray-50">
@@ -738,7 +738,7 @@ export default function EquipmentDetail() {
                       )}
                       {rec.integrations && (
                         <p className="text-xs text-gray-400 mb-1.5">
-                          <span className="font-medium text-gray-500">Integracao: </span>{rec.integrations}
+                          <span className="font-medium text-gray-500">Integração: </span>{rec.integrations}
                         </p>
                       )}
                       {rec.estimatedCostBrl && (
@@ -768,8 +768,8 @@ export default function EquipmentDetail() {
                   <div>
                     <p className="text-sm font-bold text-amber-800">Alto impacto de CO₂ no parque industrial</p>
                     <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
-                      Este equipamento esta entre os de maior emissao de CO₂ e maior potencial de descarbonizacao da instalacao.
-                      Priorize as acoes de reducao de emissoes para impacto imediato.
+                      Este equipamento esta entre os de maior emissão de CO₂ e maior potencial de descarbonização da instalação.
+                      Priorize as ações de redução de emissões para impacto imediato.
                     </p>
                   </div>
                 </div>
@@ -796,7 +796,7 @@ export default function EquipmentDetail() {
           >
             <span className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-widest">
               <Factory className="w-3.5 h-3.5 text-gray-300" />
-              Dados Tecnicos e Consumo Energetico
+              Dados Técnicos e Consumo Energético
             </span>
             {showTech
               ? <ChevronUp className="w-4 h-4 text-gray-300" />
@@ -804,7 +804,7 @@ export default function EquipmentDetail() {
           </button>
           {showTech && (
             <div className="border-t border-gray-100 px-6 pb-5 pt-3">
-              {/* Consumo energetico inline */}
+              {/* Consumo energético inline */}
               {(monthlyKwh > 0 || reductionPct > 0) && (
                 <div className="grid grid-cols-2 gap-3 mb-4">
                   {monthlyKwh > 0 && (
@@ -812,7 +812,7 @@ export default function EquipmentDetail() {
                       <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-gray-700">{fmt(monthlyKwh)} <span className="font-normal text-gray-400">kWh/mes</span></p>
-                        <p className="text-xs text-gray-400">consumo energetico atual</p>
+                        <p className="text-xs text-gray-400">consumo energético atual</p>
                       </div>
                     </div>
                   )}
@@ -821,7 +821,7 @@ export default function EquipmentDetail() {
                       <TrendingDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-gray-700">{fmt(reductionPct, 0)}%</p>
-                        <p className="text-xs text-gray-400">reducao de emissoes possivel</p>
+                        <p className="text-xs text-gray-400">redução de emissões possivel</p>
                       </div>
                     </div>
                   )}
@@ -837,7 +837,7 @@ export default function EquipmentDetail() {
           )}
         </Card>
 
-        {/* ── Botoes de acao ── */}
+        {/* ── Botoes de ação ── */}
         <div className="flex flex-col sm:flex-row gap-3 pb-4">
           <Button
             variant="outline"
