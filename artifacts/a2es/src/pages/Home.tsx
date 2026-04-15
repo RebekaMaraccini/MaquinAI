@@ -142,12 +142,6 @@ export default function Home() {
                 <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0)", backgroundSize: "28px 28px" }} />
               </div>
 
-              {/* Label */}
-              <div className="relative flex items-center gap-2 mb-2">
-                <div className="w-1 h-5 bg-white/40" />
-                <p className="text-white/60 text-xs font-bold uppercase tracking-widest">Exemplo de análise ao vivo</p>
-              </div>
-
               {/* Cards */}
               <div className="relative space-y-3 flex-1 flex flex-col justify-center">
                 {[
