@@ -37,6 +37,7 @@ export default function Scan() {
   });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
   const [currentProgress, setCurrentProgress] = useState<string>("");
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,6 +90,8 @@ export default function Scan() {
       setImageMimeType(mimeType);
       setImagePreview(preview);
       setError(null);
+      setIsScanning(true);
+      setTimeout(() => setIsScanning(false), 2600);
     } catch {
       setError("Não foi possível processar a imagem. Tente outro arquivo.");
     }
@@ -274,10 +277,87 @@ export default function Scan() {
                 {activeTab === "image" && (
                   imagePreview ? (
                     <div className="space-y-3">
-                      <img src={imagePreview} alt="Preview" className="w-full max-h-72 object-contain rounded border border-gray-200 bg-gray-50" />
-                      <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
-                        Remover imagem
-                      </Button>
+                      <style>{`
+                        @keyframes scanBeam {
+                          0%   { top: -4px; }
+                          100% { top: calc(100% + 4px); }
+                        }
+                        @keyframes scanGlow {
+                          0%   { top: -32px; }
+                          100% { top: calc(100% + 32px); }
+                        }
+                        @keyframes scanPulse {
+                          0%, 100% { opacity: 1; }
+                          50%       { opacity: 0.6; }
+                        }
+                        @keyframes cornerPulse {
+                          0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #00B140; }
+                          50%       { opacity: 0.7; box-shadow: 0 0 6px 2px #00B14066; }
+                        }
+                        @keyframes scanLabel {
+                          0%, 100% { opacity: 1; letter-spacing: 0.2em; }
+                          50%       { opacity: 0.7; letter-spacing: 0.3em; }
+                        }
+                      `}</style>
+
+                      <div className="relative w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-900">
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
+                          className={`w-full max-h-72 object-contain transition-all duration-500 ${isScanning ? "brightness-75" : "brightness-100"}`}
+                        />
+
+                        {isScanning && (
+                          <>
+                            {/* overlay escuro semi-transparente */}
+                            <div className="absolute inset-0 bg-black/30" />
+
+                            {/* linha verde (beam) */}
+                            <div
+                              className="absolute left-0 right-0 h-[3px] bg-[#00B140] z-20"
+                              style={{
+                                animation: "scanBeam 1.3s linear infinite",
+                                boxShadow: "0 0 10px 3px #00B14099, 0 0 24px 8px #00B14033",
+                              }}
+                            />
+
+                            {/* área de brilho seguindo a linha */}
+                            <div
+                              className="absolute left-0 right-0 h-16 z-10"
+                              style={{
+                                animation: "scanGlow 1.3s linear infinite",
+                                background: "linear-gradient(to bottom, transparent, rgba(0,177,64,0.18), transparent)",
+                              }}
+                            />
+
+                            {/* cantos do scanner */}
+                            <div className="absolute top-3 left-3 w-7 h-7 border-t-[3px] border-l-[3px] border-[#00B140] rounded-tl z-30"
+                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite" }} />
+                            <div className="absolute top-3 right-3 w-7 h-7 border-t-[3px] border-r-[3px] border-[#00B140] rounded-tr z-30"
+                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.1s" }} />
+                            <div className="absolute bottom-3 left-3 w-7 h-7 border-b-[3px] border-l-[3px] border-[#00B140] rounded-bl z-30"
+                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.2s" }} />
+                            <div className="absolute bottom-3 right-3 w-7 h-7 border-b-[3px] border-r-[3px] border-[#00B140] rounded-br z-30"
+                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.3s" }} />
+
+                            {/* label ESCANEANDO */}
+                            <div className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pb-4">
+                              <span
+                                className="text-[10px] font-black text-[#00B140] tracking-[0.25em] uppercase px-3 py-1 rounded bg-black/60"
+                                style={{ animation: "scanLabel 1.3s ease-in-out infinite" }}
+                              >
+                                Escaneando...
+                              </span>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {!isScanning && (
+                        <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
+                          Remover imagem
+                        </Button>
+                      )}
                     </div>
                   ) : (
                     <button
