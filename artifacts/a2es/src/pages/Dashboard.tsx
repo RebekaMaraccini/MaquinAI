@@ -67,7 +67,7 @@ function Legend({ items }: { items: { name: string; value: number; fill: string;
 
 const EFFICIENCY_COLORS: Record<string, string> = {
   Ineficiente: "#C0392B",
-  Media:       "#D97706",
+  Media:       "#EAB308",
   Otimizado:   "#059669",
 };
 
@@ -97,7 +97,7 @@ export default function Dashboard() {
 
   const conformanceData = summary ? [
     { name: "Ineficientes", value: summary.inefficientCount, fill: "#C0392B" },
-    { name: "Em processo",  value: summary.averageCount,     fill: "#D97706" },
+    { name: "Em processo",  value: summary.averageCount,     fill: "#EAB308" },
     { name: "Otimizados",   value: summary.optimizedCount,   fill: "#059669" },
   ].filter(d => d.value > 0) : [];
 
@@ -125,7 +125,7 @@ export default function Dashboard() {
           {[
             { label: "Emissão Anual Estimada", value: coTotalTon,                              unit: "tCO₂/ano",  icon: Leaf,         color: "#C0392B" },
             { label: "Potencial de Redução",   value: coReductionTon,                          unit: "tCO₂ reduz.", icon: TrendingDown, color: GREEN_MID },
-            { label: "Consumo Mensal",          value: summary?.totalConsumptionMonthlyKwh,    unit: "kWh/mês",   icon: Zap,          color: "#B45309" },
+            { label: "Consumo Mensal",          value: summary?.totalConsumptionMonthlyKwh,    unit: "kWh/mês",   icon: Zap,          color: "#CA8A04" },
             { label: "Economia Identificada",   value: summary?.totalPotentialSavingsBrl,      unit: "R$/mês",    icon: DollarSign,   color: GREEN_LIGHT },
           ].map(({ label, value, unit, icon: Icon, color }) => (
             <Card key={label}>
@@ -175,7 +175,7 @@ export default function Dashboard() {
                 {summary && [
                   { label: "Total de Ativos",    value: summary.totalEquipment,       unit: "equipamentos",   color: GREEN_DARK  },
                   { label: "Analisados por IA",  value: summary.analyzedCount,        unit: "laudos gerados", color: GREEN_LIGHT },
-                  { label: "Retrofit Pendente",  value: summary.pendingRetrofitCount, unit: "equipamentos",   color: "#B45309"   },
+                  { label: "Retrofit Pendente",  value: summary.pendingRetrofitCount, unit: "equipamentos",   color: "#CA8A04"   },
                   { label: "Já Otimizados",      value: summary.optimizedCount,       unit: "equipamentos",   color: "#059669"   },
                 ].map(({ label, value, unit, color }) => (
                   <div key={label} className="border border-gray-200 rounded-lg px-3 py-2.5">
@@ -317,7 +317,7 @@ export default function Dashboard() {
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
                             p.efficiencyLevel === "inefficient"
                               ? "bg-red-100 text-red-700"
-                              : "bg-amber-100 text-amber-700"
+                              : "bg-yellow-100 text-yellow-700"
                           }`}>
                             {p.efficiencyLevel === "inefficient" ? "Ineficiente" : "Efic. Média"}
                           </span>
