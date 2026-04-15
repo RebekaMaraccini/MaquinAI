@@ -229,188 +229,198 @@ export default function Scan() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 px-4 md:px-6 py-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#333333]">Escanear Máquina</h1>
-        <p className="text-gray-500 mt-1">Envie uma foto ou descreva o equipamento para análise com IA</p>
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-5">
+
+      {/* Header */}
+      <div className="flex items-end justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-[#333333]">Diagnóstico de Máquina com IA</h1>
+          <p className="text-gray-500 mt-1 text-sm">Envie uma foto ou descreva o equipamento para gerar o diagnóstico completo</p>
+        </div>
+        <div className="hidden md:flex items-center gap-2 text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
+          <Cpu className="w-3.5 h-3.5 text-[#00B140]" />
+          Análise por IA Industrial
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-gray-200">
-        <button
-          onClick={() => setActiveTab("image")}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === "image" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          <Camera className="w-4 h-4" /> Foto da Máquina
-        </button>
-        <button
-          onClick={() => setActiveTab("text")}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === "text" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          <FileText className="w-4 h-4" /> Descrição Manual
-        </button>
-      </div>
+      {/* Two-column layout */}
+      <div className="grid md:grid-cols-2 gap-6 items-start">
 
-      {activeTab === "image" && (
-        <Card>
-          <CardHeader><CardTitle className="text-base text-[#333333]">Upload de Imagem</CardTitle></CardHeader>
-          <CardContent>
-            <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
-            {imagePreview ? (
-              <div className="space-y-3">
-                <img src={imagePreview} alt="Preview" className="w-full max-h-64 object-contain rounded border border-gray-200 bg-gray-50" />
-                <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
-                  Remover imagem
-                </Button>
-              </div>
-            ) : (
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-gray-200 rounded-lg p-12 flex flex-col items-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
-              >
-                <Upload className="w-10 h-10 text-gray-300" />
-                <div className="text-center">
-                  <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
-                  <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
-                </div>
-              </button>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {activeTab === "text" && (
-        <Card>
-          <CardHeader><CardTitle className="text-base text-[#333333]">Descrição do Equipamento</CardTitle></CardHeader>
-          <CardContent>
-            <Textarea
-              value={textDescription}
-              onChange={(e) => setTextDescription(e.target.value)}
-              placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
-              className="min-h-32 text-sm"
-            />
-            <p className="text-xs text-gray-400 mt-2">Quanto mais detalhes, mais preciso será o diagnóstico</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Equipment Data Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base text-[#333333] flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-[#00B140]" />
-            Dados do Equipamento (Opcional)
-          </CardTitle>
-          <p className="text-xs text-gray-500">Preencha o que souber — a IA usará essas informações para refinar a análise</p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { key: "type", label: "Tipo de Equipamento", placeholder: "Ex: Motor Elétrico" },
-              { key: "brand", label: "Marca", placeholder: "Ex: WEG, Siemens" },
-              { key: "model", label: "Modelo", placeholder: "Ex: W22 75cv" },
-              { key: "yearManufactured", label: "Ano de Fabricação", placeholder: "Ex: 2005" },
-              { key: "voltage", label: "Tensão", placeholder: "Ex: 380V" },
-              { key: "current", label: "Corrente", placeholder: "Ex: 118A" },
-              { key: "power", label: "Potência", placeholder: "Ex: 75cv / 55kW" },
-              { key: "color", label: "Cor", placeholder: "Ex: Cinza" },
-              { key: "size", label: "Tamanho/Porte", placeholder: "Ex: Grande" },
-              { key: "hoursPerDay", label: "Horas de Uso/Dia", placeholder: "Ex: 16" },
-              { key: "daysPerWeek", label: "Dias de Uso/Semana", placeholder: "Ex: 5" },
-              { key: "maxConsumptionKwh", label: "Consumo Máximo Total (kWh)", placeholder: "Ex: 12500" },
-              { key: "sector", label: "Setor", placeholder: "Ex: Produção" },
-              { key: "location", label: "Localização", placeholder: "Ex: Galpão A" },
-              { key: "apparentCondition", label: "Condição Aparente", placeholder: "Ex: Regular, sinais de desgaste" },
-            ].map(({ key, label, placeholder }) => (
-              <div key={key} className="space-y-1">
-                <Label className="text-xs text-gray-600">{label}</Label>
-                <Input
-                  value={(equipmentData as Record<string, string>)[key]}
-                  onChange={(e) => setEquipmentData(prev => ({ ...prev, [key]: e.target.value }))}
-                  placeholder={placeholder}
-                  className="text-sm h-8"
-                />
-              </div>
-            ))}
+        {/* LEFT — Input da máquina */}
+        <div className="space-y-4">
+          {/* Tabs */}
+          <div className="flex border-b border-gray-200">
+            <button
+              onClick={() => setActiveTab("image")}
+              className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                activeTab === "image" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <Camera className="w-4 h-4" /> Foto da Máquina
+            </button>
+            <button
+              onClick={() => setActiveTab("text")}
+              className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                activeTab === "text" ? "border-[#00B140] text-[#00B140]" : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <FileText className="w-4 h-4" /> Descrição Manual
+            </button>
           </div>
 
-          <div className="mt-4 space-y-1">
-            <Label className="text-xs text-gray-600">Observações do Operador</Label>
-            <Textarea
-              value={equipmentData.operatorNotes}
-              onChange={(e) => setEquipmentData(prev => ({ ...prev, operatorNotes: e.target.value }))}
-              placeholder="Problemas observados, comportamento incomum, histórico de manutenção..."
-              className="text-sm min-h-20"
-            />
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-4">
-            {[
-              { key: "noiseObserved", label: "Ruído Anormal" },
-              { key: "heatingObserved", label: "Aquecimento Excessivo" },
-              { key: "vibrationObserved", label: "Vibração Excessiva" },
-            ].map(({ key, label }) => (
-              <div key={key} className="flex items-center gap-2">
-                <Checkbox
-                  id={key}
-                  checked={(equipmentData as Record<string, boolean>)[key]}
-                  onCheckedChange={(checked) => setEquipmentData(prev => ({ ...prev, [key]: !!checked }))}
-                />
-                <Label htmlFor={key} className="text-sm text-gray-700 cursor-pointer">{label}</Label>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Progress */}
-      {isLoading && allDisplayedSteps.length > 0 && (
-        <div className="border border-green-200 rounded-lg p-4 space-y-2 bg-green-50">
-          <p className="text-xs font-semibold text-[#007A33] uppercase tracking-wide mb-3">Processando diagnóstico...</p>
-          {allDisplayedSteps.map((msg, i) => {
-            const isDone = i < allDisplayedSteps.length - 1;
-            return (
-              <div key={i} className="flex items-center gap-2 text-sm">
-                {isDone ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#00B140] shrink-0" />
+          {activeTab === "image" && (
+            <Card>
+              <CardHeader><CardTitle className="text-sm text-[#333333]">Upload de Imagem</CardTitle></CardHeader>
+              <CardContent>
+                <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
+                {imagePreview ? (
+                  <div className="space-y-3">
+                    <img src={imagePreview} alt="Preview" className="w-full max-h-72 object-contain rounded border border-gray-200 bg-gray-50" />
+                    <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
+                      Remover imagem
+                    </Button>
+                  </div>
                 ) : (
-                  <Loader2 className="w-4 h-4 text-[#00B140] animate-spin shrink-0" />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full border-2 border-dashed border-gray-200 rounded-lg p-16 flex flex-col items-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
+                  >
+                    <Upload className="w-10 h-10 text-gray-300" />
+                    <div className="text-center">
+                      <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
+                      <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
+                    </div>
+                  </button>
                 )}
-                <span className={isDone ? "text-gray-400 line-through" : "font-medium text-[#333333]"}>{msg}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              </CardContent>
+            </Card>
+          )}
 
-      {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          {error}
-        </div>
-      )}
+          {activeTab === "text" && (
+            <Card>
+              <CardHeader><CardTitle className="text-sm text-[#333333]">Descrição do Equipamento</CardTitle></CardHeader>
+              <CardContent>
+                <Textarea
+                  value={textDescription}
+                  onChange={(e) => setTextDescription(e.target.value)}
+                  placeholder="Descreva a máquina com o máximo de detalhes possível. Ex: Motor elétrico trifásico antigo, cor cinza, aproximadamente 75cv, placa indica 380V, usado em bomba de recirculação de água, funciona 16 horas por dia..."
+                  className="min-h-52 text-sm"
+                />
+                <p className="text-xs text-gray-400 mt-2">Quanto mais detalhes, mais preciso será o diagnóstico</p>
+              </CardContent>
+            </Card>
+          )}
 
-      <Button
-        onClick={handleAnalyze}
-        disabled={isLoading}
-        className="w-full h-12 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold text-base"
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-            Analisando com IA...
-          </>
-        ) : (
-          <>
-            <Cpu className="w-5 h-5 mr-2" />
-            Analisar com Inteligência Artificial
-          </>
-        )}
-      </Button>
+          {/* Progress */}
+          {isLoading && allDisplayedSteps.length > 0 && (
+            <div className="border border-green-200 rounded-lg p-4 space-y-2 bg-green-50">
+              <p className="text-xs font-semibold text-[#007A33] uppercase tracking-wide mb-3">Processando diagnóstico...</p>
+              {allDisplayedSteps.map((msg, i) => {
+                const isDone = i < allDisplayedSteps.length - 1;
+                return (
+                  <div key={i} className="flex items-center gap-2 text-sm">
+                    {isDone ? (
+                      <CheckCircle2 className="w-4 h-4 text-[#00B140] shrink-0" />
+                    ) : (
+                      <Loader2 className="w-4 h-4 text-[#00B140] animate-spin shrink-0" />
+                    )}
+                    <span className={isDone ? "text-gray-400 line-through" : "font-medium text-[#333333]"}>{msg}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {error && (
+            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {error}
+            </div>
+          )}
+
+          <Button
+            onClick={handleAnalyze}
+            disabled={isLoading}
+            className="w-full h-12 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold text-base"
+          >
+            {isLoading ? (
+              <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Analisando com IA...</>
+            ) : (
+              <><Cpu className="w-5 h-5 mr-2" />Analisar com Inteligência Artificial</>
+            )}
+          </Button>
+        </div>
+
+        {/* RIGHT — Dados do equipamento */}
+        <Card className="h-fit">
+          <CardHeader>
+            <CardTitle className="text-sm text-[#333333] flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[#00B140]" />
+              Dados do Equipamento (Opcional)
+            </CardTitle>
+            <p className="text-xs text-gray-500">Preencha o que souber — a IA usará essas informações para refinar a análise</p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { key: "type", label: "Tipo de Equipamento", placeholder: "Ex: Motor Elétrico" },
+                { key: "brand", label: "Marca", placeholder: "Ex: WEG, Siemens" },
+                { key: "model", label: "Modelo", placeholder: "Ex: W22 75cv" },
+                { key: "yearManufactured", label: "Ano de Fabricação", placeholder: "Ex: 2005" },
+                { key: "voltage", label: "Tensão", placeholder: "Ex: 380V" },
+                { key: "current", label: "Corrente", placeholder: "Ex: 118A" },
+                { key: "power", label: "Potência", placeholder: "Ex: 75cv / 55kW" },
+                { key: "hoursPerDay", label: "Horas de Uso/Dia", placeholder: "Ex: 16" },
+                { key: "daysPerWeek", label: "Dias/Semana", placeholder: "Ex: 5" },
+                { key: "maxConsumptionKwh", label: "Consumo Máx. (kWh)", placeholder: "Ex: 12500" },
+                { key: "sector", label: "Setor", placeholder: "Ex: Produção" },
+                { key: "location", label: "Localização", placeholder: "Ex: Galpão A" },
+                { key: "color", label: "Cor", placeholder: "Ex: Cinza" },
+                { key: "size", label: "Tamanho/Porte", placeholder: "Ex: Grande" },
+                { key: "apparentCondition", label: "Condição Aparente", placeholder: "Ex: Regular" },
+              ].map(({ key, label, placeholder }) => (
+                <div key={key} className="space-y-1">
+                  <Label className="text-xs text-gray-600">{label}</Label>
+                  <Input
+                    value={(equipmentData as Record<string, string>)[key]}
+                    onChange={(e) => setEquipmentData(prev => ({ ...prev, [key]: e.target.value }))}
+                    placeholder={placeholder}
+                    className="text-sm h-8"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 space-y-1">
+              <Label className="text-xs text-gray-600">Observações do Operador</Label>
+              <Textarea
+                value={equipmentData.operatorNotes}
+                onChange={(e) => setEquipmentData(prev => ({ ...prev, operatorNotes: e.target.value }))}
+                placeholder="Problemas observados, comportamento incomum, histórico de manutenção..."
+                className="text-sm min-h-16"
+              />
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-4">
+              {[
+                { key: "noiseObserved", label: "Ruído Anormal" },
+                { key: "heatingObserved", label: "Aquecimento Excessivo" },
+                { key: "vibrationObserved", label: "Vibração Excessiva" },
+              ].map(({ key, label }) => (
+                <div key={key} className="flex items-center gap-2">
+                  <Checkbox
+                    id={key}
+                    checked={(equipmentData as Record<string, boolean>)[key]}
+                    onCheckedChange={(checked) => setEquipmentData(prev => ({ ...prev, [key]: !!checked }))}
+                  />
+                  <Label htmlFor={key} className="text-sm text-gray-700 cursor-pointer">{label}</Label>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+      </div>
     </div>
   );
 }
