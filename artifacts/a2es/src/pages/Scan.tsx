@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Upload, Camera, FileText, Loader2, Cpu, AlertCircle, CheckCircle2, SwitchCamera, X, ZapIcon } from "lucide-react";
 
 type TabType = "image" | "text";
 
@@ -40,14 +40,86 @@ export default function Scan() {
   const [isScanning, setIsScanning] = useState(false);
   const [currentProgress, setCurrentProgress] = useState<string>("");
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+
+  // Camera state
+  const [cameraMode, setCameraMode] = useState(false);
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const createEquipment = useCreateEquipment();
 
+  // Attach stream to video element
   useEffect(() => {
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, []);
+    if (cameraStream && videoRef.current) {
+      videoRef.current.srcObject = cameraStream;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraStream]);
+
+  // Cleanup stream on unmount
+  useEffect(() => {
+    return () => {
+      if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [cameraStream]);
+
+  const startCamera = async (facing: "environment" | "user" = facingMode) => {
+    setCameraError(null);
+    try {
+      if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
+      setFacingMode(facing);
+      setCameraStream(stream);
+      setCameraMode(true);
+    } catch {
+      setCameraMode(false);
+      setCameraError(null);
+      // Fallback: open camera via input capture attribute
+      cameraInputRef.current?.click();
+    }
+  };
+
+  const stopCamera = () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      setCameraStream(null);
+    }
+    setCameraMode(false);
+  };
+
+  const flipCamera = () => {
+    const next = facingMode === "environment" ? "user" : "environment";
+    startCamera(next);
+  };
+
+  const capturePhoto = () => {
+    if (!videoRef.current) return;
+    const video = videoRef.current;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0);
+    const preview = canvas.toDataURL("image/jpeg", 0.88);
+    const base64 = preview.split(",")[1];
+    setImageBase64(base64);
+    setImageMimeType("image/jpeg");
+    setImagePreview(preview);
+    stopCamera();
+    setError(null);
+    setIsScanning(true);
+    setTimeout(() => setIsScanning(false), 2600);
+  };
 
   const compressImage = (file: File): Promise<{ base64: string; mimeType: string; preview: string }> => {
     return new Promise((resolve, reject) => {
@@ -58,17 +130,11 @@ export default function Scan() {
         const MAX_DIMENSION = 1280;
         let { width, height } = img;
         if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-          if (width > height) {
-            height = Math.round((height * MAX_DIMENSION) / width);
-            width = MAX_DIMENSION;
-          } else {
-            width = Math.round((width * MAX_DIMENSION) / height);
-            height = MAX_DIMENSION;
-          }
+          if (width > height) { height = Math.round((height * MAX_DIMENSION) / width); width = MAX_DIMENSION; }
+          else { width = Math.round((width * MAX_DIMENSION) / height); height = MAX_DIMENSION; }
         }
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = width; canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("Canvas not supported"));
         ctx.drawImage(img, 0, 0, width, height);
@@ -100,24 +166,19 @@ export default function Scan() {
   const pollJobStatus = (jobId: string): Promise<void> => {
     return new Promise((resolve, reject) => {
       let lastProgress = "";
-
       pollRef.current = setInterval(async () => {
         try {
           const res = await fetch(`/api/analysis/jobs/${jobId}`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const job = await res.json();
-
           if (job.progress && job.progress !== lastProgress) {
             lastProgress = job.progress;
             setCompletedSteps(prev => {
-              if (currentProgress && !prev.includes(currentProgress)) {
-                return [...prev, currentProgress];
-              }
+              if (currentProgress && !prev.includes(currentProgress)) return [...prev, currentProgress];
               return prev;
             });
             setCurrentProgress(job.progress);
           }
-
           if (job.status === "done") {
             clearInterval(pollRef.current!);
             localStorage.setItem("a2es_analysis", JSON.stringify(job.data));
@@ -138,7 +199,6 @@ export default function Scan() {
     setError(null);
     setCurrentProgress("");
     setCompletedSteps([]);
-
     if (activeTab === "image" && !imageBase64 && !textDescription) {
       setError("Envie uma imagem ou adicione uma descrição para analisar.");
       return;
@@ -147,12 +207,9 @@ export default function Scan() {
       setError("Adicione uma descrição da máquina para analisar.");
       return;
     }
-
     setIsLoading(true);
-
     try {
       let equipmentId: number | undefined;
-
       if (equipmentData.type && equipmentData.brand && equipmentData.model) {
         const eqResult = await createEquipment.mutateAsync({
           name: `${equipmentData.type} - ${equipmentData.brand} ${equipmentData.model}`,
@@ -177,7 +234,6 @@ export default function Scan() {
         });
         equipmentId = eqResult.id;
       }
-
       const payload = {
         imageBase64: imageBase64 || undefined,
         imageMimeType: imageMimeType || undefined,
@@ -202,18 +258,14 @@ export default function Scan() {
           operatorNotes: equipmentData.operatorNotes || undefined,
         },
       };
-
       setCurrentProgress("Iniciando análise...");
-
       const startRes = await fetch("/api/analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
       if (!startRes.ok) throw new Error(`HTTP ${startRes.status}`);
       const { jobId } = await startRes.json();
-
       await pollJobStatus(jobId);
       localStorage.setItem("a2es_equipment_form", JSON.stringify(equipmentData));
       localStorage.setItem("a2es_scan_mode", activeTab);
@@ -234,6 +286,23 @@ export default function Scan() {
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-5">
 
+      <style>{`
+        @keyframes scanBeam { 0% { top: -4px; } 100% { top: calc(100% + 4px); } }
+        @keyframes scanGlow { 0% { top: -32px; } 100% { top: calc(100% + 32px); } }
+        @keyframes cornerPulse {
+          0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #00B140; }
+          50% { opacity: 0.7; box-shadow: 0 0 6px 2px #00B14066; }
+        }
+        @keyframes scanLabel {
+          0%, 100% { opacity: 1; letter-spacing: 0.2em; }
+          50% { opacity: 0.7; letter-spacing: 0.3em; }
+        }
+        @keyframes camPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(0,177,64,0.5); }
+          50% { box-shadow: 0 0 0 8px rgba(0,177,64,0); }
+        }
+      `}</style>
+
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
@@ -246,13 +315,11 @@ export default function Scan() {
         </div>
       </div>
 
-      {/* Two-column layout */}
       <div className="grid md:grid-cols-2 gap-6 items-start">
 
-        {/* LEFT — Input da máquina */}
+        {/* LEFT */}
         <div className="space-y-4">
           <Card>
-            {/* Tabs no topo do card */}
             <div className="flex border-b border-gray-200 px-6 pt-2">
               <button
                 onClick={() => setActiveTab("image")}
@@ -271,107 +338,152 @@ export default function Scan() {
                 <FileText className="w-4 h-4" /> Descrição Manual
               </button>
             </div>
-            <CardContent className="pt-5">
-              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
-              <div style={{ minHeight: "280px" }} className="flex flex-col">
-                {activeTab === "image" && (
-                  imagePreview ? (
-                    <div className="space-y-3">
-                      <style>{`
-                        @keyframes scanBeam {
-                          0%   { top: -4px; }
-                          100% { top: calc(100% + 4px); }
-                        }
-                        @keyframes scanGlow {
-                          0%   { top: -32px; }
-                          100% { top: calc(100% + 32px); }
-                        }
-                        @keyframes scanPulse {
-                          0%, 100% { opacity: 1; }
-                          50%       { opacity: 0.6; }
-                        }
-                        @keyframes cornerPulse {
-                          0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #00B140; }
-                          50%       { opacity: 0.7; box-shadow: 0 0 6px 2px #00B14066; }
-                        }
-                        @keyframes scanLabel {
-                          0%, 100% { opacity: 1; letter-spacing: 0.2em; }
-                          50%       { opacity: 0.7; letter-spacing: 0.3em; }
-                        }
-                      `}</style>
 
-                      <div className="relative w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-900">
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          className={`w-full max-h-72 object-contain transition-all duration-500 ${isScanning ? "brightness-75" : "brightness-100"}`}
+            <CardContent className="pt-5">
+              {/* Hidden inputs */}
+              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageChange} className="hidden" />
+              <input type="file" ref={cameraInputRef} accept="image/*" capture="environment" onChange={handleImageChange} className="hidden" />
+
+              <div style={{ minHeight: "280px" }} className="flex flex-col">
+
+                {activeTab === "image" && (
+                  <>
+                    {/* ── CAMERA VIEWFINDER ── */}
+                    {cameraMode && (
+                      <div className="relative rounded-lg overflow-hidden bg-black" style={{ minHeight: "280px" }}>
+                        <video
+                          ref={videoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="w-full h-full object-cover"
+                          style={{ maxHeight: "320px", minHeight: "280px" }}
                         />
 
-                        {isScanning && (
-                          <>
-                            {/* overlay escuro semi-transparente */}
-                            <div className="absolute inset-0 bg-black/30" />
+                        {/* Corner brackets */}
+                        <div className="absolute top-3 left-3 w-8 h-8 border-t-[3px] border-l-[3px] border-[#00B140] rounded-tl" />
+                        <div className="absolute top-3 right-3 w-8 h-8 border-t-[3px] border-r-[3px] border-[#00B140] rounded-tr" />
+                        <div className="absolute bottom-16 left-3 w-8 h-8 border-b-[3px] border-l-[3px] border-[#00B140] rounded-bl" />
+                        <div className="absolute bottom-16 right-3 w-8 h-8 border-b-[3px] border-r-[3px] border-[#00B140] rounded-br" />
 
-                            {/* linha verde (beam) */}
-                            <div
-                              className="absolute left-0 right-0 h-[3px] bg-[#00B140] z-20"
-                              style={{
-                                animation: "scanBeam 1.3s linear infinite",
-                                boxShadow: "0 0 10px 3px #00B14099, 0 0 24px 8px #00B14033",
-                              }}
-                            />
+                        {/* Controls overlay */}
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-8 flex items-center justify-between">
+                          {/* Flip */}
+                          <button
+                            onClick={flipCamera}
+                            className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                            title="Virar câmera"
+                          >
+                            <SwitchCamera className="w-5 h-5 text-white" />
+                          </button>
 
-                            {/* área de brilho seguindo a linha */}
-                            <div
-                              className="absolute left-0 right-0 h-16 z-10"
-                              style={{
-                                animation: "scanGlow 1.3s linear infinite",
-                                background: "linear-gradient(to bottom, transparent, rgba(0,177,64,0.18), transparent)",
-                              }}
-                            />
-
-                            {/* cantos do scanner */}
-                            <div className="absolute top-3 left-3 w-7 h-7 border-t-[3px] border-l-[3px] border-[#00B140] rounded-tl z-30"
-                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite" }} />
-                            <div className="absolute top-3 right-3 w-7 h-7 border-t-[3px] border-r-[3px] border-[#00B140] rounded-tr z-30"
-                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.1s" }} />
-                            <div className="absolute bottom-3 left-3 w-7 h-7 border-b-[3px] border-l-[3px] border-[#00B140] rounded-bl z-30"
-                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.2s" }} />
-                            <div className="absolute bottom-3 right-3 w-7 h-7 border-b-[3px] border-r-[3px] border-[#00B140] rounded-br z-30"
-                              style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.3s" }} />
-
-                            {/* label ESCANEANDO */}
-                            <div className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pb-4">
-                              <span
-                                className="text-[10px] font-black text-[#00B140] tracking-[0.25em] uppercase px-3 py-1 rounded bg-black/60"
-                                style={{ animation: "scanLabel 1.3s ease-in-out infinite" }}
-                              >
-                                Escaneando...
-                              </span>
+                          {/* Capture */}
+                          <button
+                            onClick={capturePhoto}
+                            className="w-16 h-16 rounded-full bg-[#00B140] hover:bg-[#007A33] flex items-center justify-center transition-all shadow-lg"
+                            style={{ animation: "camPulse 2s ease-in-out infinite" }}
+                            title="Tirar foto"
+                          >
+                            <div className="w-12 h-12 rounded-full border-4 border-white/80 flex items-center justify-center">
+                              <ZapIcon className="w-5 h-5 text-white" />
                             </div>
-                          </>
+                          </button>
+
+                          {/* Close */}
+                          <button
+                            onClick={stopCamera}
+                            className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                            title="Fechar câmera"
+                          >
+                            <X className="w-5 h-5 text-white" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ── IMAGE PREVIEW WITH SCAN ANIMATION ── */}
+                    {!cameraMode && imagePreview && (
+                      <div className="space-y-3">
+                        <div className="relative w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-900">
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className={`w-full max-h-72 object-contain transition-all duration-500 ${isScanning ? "brightness-75" : "brightness-100"}`}
+                          />
+                          {isScanning && (
+                            <>
+                              <div className="absolute inset-0 bg-black/30" />
+                              <div className="absolute left-0 right-0 h-[3px] bg-[#00B140] z-20"
+                                style={{ animation: "scanBeam 1.3s linear infinite", boxShadow: "0 0 10px 3px #00B14099, 0 0 24px 8px #00B14033" }} />
+                              <div className="absolute left-0 right-0 h-16 z-10"
+                                style={{ animation: "scanGlow 1.3s linear infinite", background: "linear-gradient(to bottom, transparent, rgba(0,177,64,0.18), transparent)" }} />
+                              <div className="absolute top-3 left-3 w-7 h-7 border-t-[3px] border-l-[3px] border-[#00B140] rounded-tl z-30"
+                                style={{ animation: "cornerPulse 1.3s ease-in-out infinite" }} />
+                              <div className="absolute top-3 right-3 w-7 h-7 border-t-[3px] border-r-[3px] border-[#00B140] rounded-tr z-30"
+                                style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.1s" }} />
+                              <div className="absolute bottom-3 left-3 w-7 h-7 border-b-[3px] border-l-[3px] border-[#00B140] rounded-bl z-30"
+                                style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.2s" }} />
+                              <div className="absolute bottom-3 right-3 w-7 h-7 border-b-[3px] border-r-[3px] border-[#00B140] rounded-br z-30"
+                                style={{ animation: "cornerPulse 1.3s ease-in-out infinite 0.3s" }} />
+                              <div className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pb-4">
+                                <span className="text-[10px] font-black text-[#00B140] tracking-[0.25em] uppercase px-3 py-1 rounded bg-black/60"
+                                  style={{ animation: "scanLabel 1.3s ease-in-out infinite" }}>
+                                  Escaneando...
+                                </span>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        {!isScanning && (
+                          <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
+                            Remover imagem
+                          </Button>
                         )}
                       </div>
+                    )}
 
-                      {!isScanning && (
-                        <Button variant="outline" size="sm" onClick={() => { setImageBase64(null); setImagePreview(null); }}>
-                          Remover imagem
-                        </Button>
-                      )}
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex-1 w-full border-2 border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer"
-                    >
-                      <Upload className="w-10 h-10 text-gray-300" />
-                      <div className="text-center">
-                        <p className="font-medium text-gray-600">Clique para enviar foto da máquina</p>
-                        <p className="text-sm text-gray-400 mt-1">JPEG, PNG ou WebP — A IA analisará a imagem e a placa de identificação</p>
+                    {/* ── UPLOAD ZONE (no image, no camera) ── */}
+                    {!cameraMode && !imagePreview && (
+                      <div className="flex-1 flex flex-col gap-3">
+                        {/* Camera button — prominent */}
+                        <button
+                          onClick={() => startCamera("environment")}
+                          className="flex-1 w-full border-2 border-dashed border-[#00B140]/40 rounded-lg flex flex-col items-center justify-center gap-3 hover:border-[#00B140] hover:bg-green-50 transition-colors cursor-pointer min-h-40 group"
+                        >
+                          <div className="w-14 h-14 rounded-full bg-[#00B140]/10 group-hover:bg-[#00B140]/20 flex items-center justify-center transition-colors">
+                            <Camera className="w-7 h-7 text-[#00B140]" />
+                          </div>
+                          <div className="text-center">
+                            <p className="font-semibold text-[#007A33]">Tirar Foto da Máquina</p>
+                            <p className="text-xs text-gray-400 mt-0.5">Abre a câmera para captura ao vivo</p>
+                          </div>
+                        </button>
+
+                        {/* Divider */}
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1 h-px bg-gray-200" />
+                          <span className="text-xs text-gray-400 font-medium">ou</span>
+                          <div className="flex-1 h-px bg-gray-200" />
+                        </div>
+
+                        {/* Gallery button */}
+                        <button
+                          onClick={() => fileInputRef.current?.click()}
+                          className="w-full border border-gray-200 rounded-lg flex items-center justify-center gap-2.5 py-3 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer group"
+                        >
+                          <Upload className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+                          <span className="text-sm text-gray-500 group-hover:text-gray-700 font-medium">Escolher da galeria</span>
+                          <span className="text-xs text-gray-300">JPEG, PNG ou WebP</span>
+                        </button>
+
+                        {cameraError && (
+                          <p className="text-xs text-amber-600 text-center">{cameraError}</p>
+                        )}
                       </div>
-                    </button>
-                  )
+                    )}
+                  </>
                 )}
+
                 {activeTab === "text" && (
                   <div className="flex flex-col flex-1 gap-2">
                     <Textarea
@@ -417,7 +529,7 @@ export default function Scan() {
 
           <Button
             onClick={handleAnalyze}
-            disabled={isLoading}
+            disabled={isLoading || cameraMode}
             className="w-full h-12 bg-[#00B140] hover:bg-[#007A33] text-white font-semibold text-base"
           >
             {isLoading ? (
